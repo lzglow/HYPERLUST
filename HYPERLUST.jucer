@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<JUCERPROJECT id="hyperlust01" name="HYPERLUST" projectType="audioplug" useAppConfig="0"
+              addUsingNamespaceToJuceHeader="0" jucerFormatVersion="1" version="1.0.0"
+              bundleIdentifier="com.hyperlust.plugin" companyName="HYPERLUST"
+              pluginFormats="buildVST3,buildAU,buildAAX" pluginManufacturer="HYPERLUST"
+              pluginManufacturerCode="Hype" pluginCode="Hlst" cppLanguageStandard="17"
+              pluginVST3Category="Fx,Distortion,Tools" pluginAUMainType="'aufx'"
+              pluginChannelConfigs="{1,1}, {2,2}">
+  <MAINGROUP id="MainGroup" name="HYPERLUST">
+    <GROUP id="{SOURCE_GROUP}" name="Source">
+      <FILE id="ABState_h" name="ABState.h" compile="0" resource="0"
+            file="Source/ABState.h"/>
+      <FILE id="Parameters_h" name="Parameters.h" compile="0" resource="0"
+            file="Source/Parameters.h"/>
+      <FILE id="HyperlustTheme_h" name="HyperlustTheme.h" compile="0" resource="0"
+            file="Source/HyperlustTheme.h"/>
+      <FILE id="LookAndFeel_h" name="LookAndFeel.h" compile="0" resource="0"
+            file="Source/LookAndFeel.h"/>
+      <FILE id="FuzzCore_h" name="FuzzCore.h" compile="0" resource="0"
+            file="Source/FuzzCore.h"/>
+      <FILE id="FuzzCore_cpp" name="FuzzCore.cpp" compile="1" resource="0"
+            file="Source/FuzzCore.cpp"/>
+      <FILE id="BiquadShelves_h" name="BiquadShelves.h" compile="0" resource="0"
+            file="Source/BiquadShelves.h"/>
+      <FILE id="BiquadShelves_cpp" name="BiquadShelves.cpp" compile="1" resource="0"
+            file="Source/BiquadShelves.cpp"/>
+      <FILE id="ToneStack_h" name="ToneStack.h" compile="0" resource="0"
+            file="Source/ToneStack.h"/>
+      <FILE id="ToneStack_cpp" name="ToneStack.cpp" compile="1" resource="0"
+            file="Source/ToneStack.cpp"/>
+      <FILE id="OctaveShifter_h" name="OctaveShifter.h" compile="0" resource="0"
+            file="Source/OctaveShifter.h"/>
+      <FILE id="MicroDelay_h" name="MicroDelay.h" compile="0" resource="0"
+            file="Source/MicroDelay.h"/>
+      <FILE id="MicroDelay_cpp" name="MicroDelay.cpp" compile="1" resource="0"
+            file="Source/MicroDelay.cpp"/>
+      <FILE id="MSEncoder_h" name="MSEncoder.h" compile="0" resource="0"
+            file="Source/MSEncoder.h"/>
+      <FILE id="MSEncoder_cpp" name="MSEncoder.cpp" compile="1" resource="0"
+            file="Source/MSEncoder.cpp"/>
+      <FILE id="SafetyLimiter_h" name="SafetyLimiter.h" compile="0" resource="0"
+            file="Source/SafetyLimiter.h"/>
+      <FILE id="SafetyLimiter_cpp" name="SafetyLimiter.cpp" compile="1" resource="0"
+            file="Source/SafetyLimiter.cpp"/>
+      <FILE id="NoiseGate_h" name="NoiseGate.h" compile="0" resource="0"
+            file="Source/NoiseGate.h"/>
+      <FILE id="NoiseGate_cpp" name="NoiseGate.cpp" compile="1" resource="0"
+            file="Source/NoiseGate.cpp"/>
+      <FILE id="SpectralGranularGate_h" name="SpectralGranularGate.h" compile="0" resource="0"
+            file="Source/SpectralGranularGate.h"/>
+      <FILE id="SpectralGranularGate_cpp" name="SpectralGranularGate.cpp" compile="1" resource="0"
+            file="Source/SpectralGranularGate.cpp"/>
+      <FILE id="FactoryPresetData_h" name="FactoryPresetData.h" compile="0" resource="0"
+            file="Source/FactoryPresetData.h"/>
+      <FILE id="PresetManager_h" name="PresetManager.h" compile="0" resource="0"
+            file="Source/PresetManager.h"/>
+      <FILE id="PresetManager_cpp" name="PresetManager.cpp" compile="1" resource="0"
+            file="Source/PresetManager.cpp"/>
+      <FILE id="SpectrumAnalyzer_h" name="SpectrumAnalyzer.h" compile="0" resource="0"
+            file="Source/SpectrumAnalyzer.h"/>
+      <FILE id="SpectrumAnalyzer_cpp" name="SpectrumAnalyzer.cpp" compile="1" resource="0"
+            file="Source/SpectrumAnalyzer.cpp"/>
+      <FILE id="DualKnob_h" name="DualKnob.h" compile="0" resource="0"
+            file="Source/DualKnob.h"/>
+      <FILE id="DualKnob_cpp" name="DualKnob.cpp" compile="1" resource="0"
+            file="Source/DualKnob.cpp"/>
+      <FILE id="SnapKnob_h" name="SnapKnob.h" compile="0" resource="0"
+            file="Source/SnapKnob.h"/>
+      <FILE id="SnapKnob_cpp" name="SnapKnob.cpp" compile="1" resource="0"
+            file="Source/SnapKnob.cpp"/>
+      <FILE id="PluginProcessor_h" name="PluginProcessor.h" compile="0" resource="0"
+            file="Source/PluginProcessor.h"/>
+      <FILE id="PluginProcessor_cpp" name="PluginProcessor.cpp" compile="1" resource="0"
+            file="Source/PluginProcessor.cpp"/>
+      <FILE id="PluginEditor_h" name="PluginEditor.h" compile="0" resource="0"
+            file="Source/PluginEditor.h"/>
+      <FILE id="PluginEditor_cpp" name="PluginEditor.cpp" compile="1" resource="0"
+            file="Source/PluginEditor.cpp"/>
+      <FILE id="OrbitronBold_ttf" name="Orbitron-Bold.ttf" compile="0" resource="1"
+            file="Source/Assets/Orbitron-Bold.ttf"/>
+      <FILE id="OrbitronExtraBold_ttf" name="Orbitron-ExtraBold.ttf" compile="0" resource="1"
+            file="Source/Assets/Orbitron-ExtraBold.ttf"/>
+      <FILE id="ZenDotsRegular_ttf" name="ZenDots-Regular.ttf" compile="0" resource="1"
+            file="Source/Assets/ZenDots-Regular.ttf"/>
+      <FILE id="KavoonRegular_ttf" name="Kavoon-Regular.ttf" compile="0" resource="1"
+            file="Source/Assets/Kavoon-Regular.ttf"/>
+    </GROUP>
+  </MAINGROUP>
+  <JUCEOPTIONS JUCE_STRICT_REFCOUNTEDPOINTER="1" JUCE_VST3_CAN_REPLACE_VST2="0"/>
+  <EXPORTFORMATS>
+    <XCODE_MAC targetFolder="Builds/MacOSX" extraCompilerFlags="-Wall -Wextra -I/opt/homebrew/include"
+               extraLinkerFlags="-L/opt/homebrew/lib -lrubberband"
+               aaxSDKFolder="/Users/laurenzarate/Desktop/HYPERLUST-Plugin/aax-sdk-2-9-0 2"
+               osxArchitecture="ARM64"
+               postbuildCommand="xattr -cr &quot;$TARGET_BUILD_DIR/$FULL_PRODUCT_NAME&quot; 2&gt;/dev/null || true; xattr -d com.apple.FinderInfo &quot;$HOME/Library/Audio/Plug-Ins/Components&quot; 2&gt;/dev/null || true; xattr -d com.apple.FinderInfo &quot;$HOME/Library/Audio/Plug-Ins/VST3&quot; 2&gt;/dev/null || true">
+      <CONFIGURATIONS>
+        <CONFIGURATION isDebug="1" name="Debug" targetName="HYPERLUST"
+                       macOSDeploymentTarget="10.13" osxArchitecture="ARM64"/>
+        <CONFIGURATION isDebug="0" name="Release" targetName="HYPERLUST"
+                       macOSDeploymentTarget="10.13" osxArchitecture="ARM64"
+                       optimisation="3"/>
+      </CONFIGURATIONS>
+      <MODULEPATHS>
+        <MODULEPATH id="juce_audio_basics" path="/Users/laurenzarate/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_devices" path="/Users/laurenzarate/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_formats" path="/Users/laurenzarate/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_plugin_client" path="/Users/laurenzarate/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_processors" path="/Users/laurenzarate/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_utils" path="/Users/laurenzarate/JUCE/modules"/>
+        <MODULEPATH id="juce_core" path="/Users/laurenzarate/JUCE/modules"/>
+        <MODULEPATH id="juce_data_structures" path="/Users/laurenzarate/JUCE/modules"/>
+        <MODULEPATH id="juce_dsp" path="/Users/laurenzarate/JUCE/modules"/>
+        <MODULEPATH id="juce_events" path="/Users/laurenzarate/JUCE/modules"/>
+        <MODULEPATH id="juce_graphics" path="/Users/laurenzarate/JUCE/modules"/>
+        <MODULEPATH id="juce_gui_basics" path="/Users/laurenzarate/JUCE/modules"/>
+        <MODULEPATH id="juce_gui_extra" path="/Users/laurenzarate/JUCE/modules"/>
+      </MODULEPATHS>
+    </XCODE_MAC>
+  </EXPORTFORMATS>
+  <MODULES>
+    <MODULE id="juce_audio_basics" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_audio_devices" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_audio_formats" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_audio_plugin_client" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_audio_processors" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_audio_utils" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_core" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_data_structures" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_dsp" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_events" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_graphics" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_gui_basics" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_gui_extra" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+  </MODULES>
+</JUCERPROJECT>

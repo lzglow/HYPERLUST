@@ -1,0 +1,28 @@
+final_sequence,final_label,original_page,page_name,risk_level,decision,notes
+1,1,1,Cover,GREEN,build_as_is,
+2,2,2,How to Use This Workbook,GREEN,build_as_is,
+3,3,3,What's Inside (Overview Map),GREEN,build_as_is,
+4,4,4,WS1: Your AI Audit,YELLOW,build_and_test,Split only if maturity cards feel cramped
+5,5,5,Part 1 Divider,GREEN,build_as_is,
+6,6,6,WS2: Master Context Template,ORANGE,build_and_test,Split to 6A/6B only if overflow confirmed
+7,7,7,Part 2 Divider,GREEN,build_as_is,
+8,8,8,WS3: Agent Design Canvas,YELLOW,build_and_test,Keep Section 5 fields at 2 lines if needed
+9,9,9,WS4: Workflow Mapping Template,ORANGE,one_page_adjust_columns,Do not split; use unequal column widths
+10,10,10,Part 3 Divider,GREEN,build_as_is,
+11,11A,11,WS5: Orchestration Blueprint,ORANGE,split,System Overview + Agent Roster + Handoffs
+12,11B,11,WS5: Orchestration Blueprint,ORANGE,split,Failure Protocols + Performance Metrics
+13,12,12,WS6: Memory & Knowledge System Planner,YELLOW,build_and_test,Split to 12A/12B only if Section 3 overflows
+14,13,13,Part 4 Divider,GREEN,build_as_is,
+15,14A,14,WS7: Offer Builder & Pricing Tier Planner,RED,split,Core Offer + Tier Design
+16,14B,14,WS7: Offer Builder & Pricing Tier Planner,RED,split,Pricing Strategy + Sales Channel + Objections + Income Targets
+17,15A,15,WS8: Launch Checklist,RED,split,Pre-Launch + Content Plan + Launch Day
+18,15B,15,WS8: Launch Checklist,RED,split,Post-Launch + Results + Next Steps
+19,16,16,Part 5 Divider,GREEN,build_as_is,
+20,17A,17,WS9: AI Governance Audit,RED,split,Inventory + Accuracy + Oversight + Fallbacks
+21,17B,17,WS9: AI Governance Audit,RED,split,Privacy + Bias/Quality + Schedule + Governance Score
+22,17C,17,WS9 Worked Example (Marcus Chen),RED,split,Reference-only worked example page
+23,18,18,Part 6 Divider,GREEN,build_as_is,
+24,19A,19,Your 30-Day Action Plan,RED,split,Weeks 1 and 2
+25,19B,19,Your 30-Day Action Plan,RED,split,Weeks 3 and 4 + commitment/reflection sections
+26,20,20,Resource Hub,YELLOW,build_and_test,One page only with strict 2-column layout
+27,21,21,Notes & Reflections,GREEN,build_as_is,

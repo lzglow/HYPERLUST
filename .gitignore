@@ -1,0 +1,15 @@
+.DS_Store
+
+# Build outputs
+/build/
+/build-cmake/
+Builds/MacOSX/build/
+Builds/MacOSX/HYPERLUST.xcodeproj/xcuserdata/
+Builds/MacOSX/HYPERLUST.xcodeproj/project.xcworkspace/xcuserdata/
+
+# Third-party SDK (vendored locally, not this project's source)
+/aax-sdk-2-9-0 2/
+
+# Packaged release artifacts
+/Release-v1.0/
+/Release-v1.0.zip

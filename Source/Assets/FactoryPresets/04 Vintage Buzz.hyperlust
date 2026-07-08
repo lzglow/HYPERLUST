@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<Parameters visColor="ffff1493">
+  <PARAM id="mode" value="0"/>
+  <PARAM id="gain" value="35"/>
+  <PARAM id="inputGain" value="0"/>
+  <PARAM id="level" value="-1"/>
+  <PARAM id="dcBlock" value="1"/>
+  <PARAM id="bass" value="-2"/>
+  <PARAM id="treble" value="-3"/>
+  <PARAM id="midGain" value="2"/>
+  <PARAM id="midFreq" value="900"/>
+  <PARAM id="octave" value="0"/>
+  <PARAM id="octPlace" value="0"/>
+  <PARAM id="octMix" value="50"/>
+  <PARAM id="phaseOn" value="0"/>
+  <PARAM id="phaseInvert" value="0"/>
+  <PARAM id="phaseDelayOn" value="0"/>
+  <PARAM id="oversample" value="0"/>
+  <PARAM id="inputMode" value="0"/>
+  <PARAM id="width" value="100"/>
+  <PARAM id="wetDry" value="80"/>
+  <PARAM id="limiterOn" value="0"/>
+  <PARAM id="visMode" value="1"/>
+  <PARAM id="visIntensity" value="0.5"/>
+  <PARAM id="visMinimal" value="0"/>
+  <PARAM id="anEnabled" value="1"/>
+</Parameters>

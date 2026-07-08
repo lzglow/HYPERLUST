@@ -1,0 +1,487 @@
+#pragma once
+#include <JuceHeader.h>
+#include "HyperlustTheme.h"
+
+// ============================================================================
+//  HyperlustLookAndFeel  —  centralised visual style for all JUCE components.
+//  Colour tokens come from HyperlustTheme.h (Ht:: namespace).
+// ============================================================================
+class HyperlustLookAndFeel : public juce::LookAndFeel_V4
+{
+public:
+    // Custom colour slot: set on a button to override the active-state border/glow colour.
+    // Default (unset) falls back to kPink.
+    static constexpr int kActiveGlowColourId = 0x10870001;
+    HyperlustLookAndFeel()
+    {
+        // ── Sliders ────────────────────────────────────────────────────────
+        setColour (juce::Slider::thumbColourId,               juce::Colour (Ht::kPink));
+        setColour (juce::Slider::rotarySliderFillColourId,    juce::Colour (Ht::kPink));
+        setColour (juce::Slider::rotarySliderOutlineColourId, juce::Colour (0xFF090814));
+        setColour (juce::Slider::trackColourId,               juce::Colour (0xFF090814));
+        setColour (juce::Slider::backgroundColourId,          juce::Colour (Ht::kBgSecondary));
+
+        // ── Buttons ────────────────────────────────────────────────────────
+        setColour (juce::TextButton::buttonColourId,   juce::Colour (Ht::kPanelFill));
+        setColour (juce::TextButton::buttonOnColourId, juce::Colour (Ht::kPanelFill));
+        setColour (juce::TextButton::textColourOffId,  juce::Colour (Ht::kTextLo));
+        setColour (juce::TextButton::textColourOnId,   juce::Colour (Ht::kTextHi));
+
+        // ── ComboBox ───────────────────────────────────────────────────────
+        setColour (juce::ComboBox::backgroundColourId,         juce::Colour (Ht::kBgPrimary));
+        setColour (juce::ComboBox::outlineColourId,            juce::Colour (Ht::kPanelBorder));
+        setColour (juce::ComboBox::textColourId,               juce::Colour (Ht::kTextHi));
+        setColour (juce::ComboBox::arrowColourId,              juce::Colour (Ht::kCyan).withAlpha (0.65f));
+        setColour (juce::ComboBox::focusedOutlineColourId,     juce::Colour (Ht::kCyan).withAlpha (0.65f));
+
+        // ── Labels ─────────────────────────────────────────────────────────
+        setColour (juce::Label::textColourId,           juce::Colour (Ht::kTextLo));
+        setColour (juce::Label::backgroundColourId,     juce::Colours::transparentBlack);
+        setColour (juce::Label::outlineColourId,        juce::Colours::transparentBlack);
+
+        // ── PopupMenu ──────────────────────────────────────────────────────
+        setColour (juce::PopupMenu::backgroundColourId,
+                   juce::Colour (Ht::kBgSecondary));
+        setColour (juce::PopupMenu::textColourId,               juce::Colour (Ht::kTextHi));
+        setColour (juce::PopupMenu::highlightedBackgroundColourId,
+                   juce::Colour (Ht::kPink).withAlpha (0.30f));
+        setColour (juce::PopupMenu::highlightedTextColourId,    juce::Colour (Ht::kTextHi));
+
+        // ── AlertWindow ────────────────────────────────────────────────────
+        setColour (juce::AlertWindow::backgroundColourId, juce::Colour (Ht::kBgSecondary));
+        setColour (juce::AlertWindow::textColourId,       juce::Colour (Ht::kTextHi));
+        setColour (juce::AlertWindow::outlineColourId,    juce::Colour (Ht::kPanelBorder));
+
+        // ── TextEditor (inside AlertWindow) ────────────────────────────────
+        setColour (juce::TextEditor::backgroundColourId, juce::Colour (Ht::kBgPrimary));
+        setColour (juce::TextEditor::textColourId,       juce::Colour (Ht::kTextHi));
+        setColour (juce::TextEditor::outlineColourId,    juce::Colour (Ht::kPanelBorder));
+        setColour (juce::TextEditor::focusedOutlineColourId, juce::Colour (Ht::kCyan).withAlpha (0.65f));
+        setColour (juce::TextEditor::highlightColourId,  juce::Colour (Ht::kPink).withAlpha (0.35f));
+    }
+
+    // =========================================================================
+    //  Rotary slider — glossy sphere with LED arc
+    // =========================================================================
+    void drawRotarySlider (juce::Graphics& g,
+                           int x, int y, int width, int height,
+                           float sliderPos,
+                           float rotaryStartAngle, float rotaryEndAngle,
+                           juce::Slider& /*slider*/) override
+    {
+        using namespace juce;
+        auto bounds   = Rectangle<float> (x, y, width, height).reduced (8.0f);
+        auto radius   = jmin (bounds.getWidth(), bounds.getHeight()) * 0.5f;
+        auto toAngle  = rotaryStartAngle + sliderPos * (rotaryEndAngle - rotaryStartAngle);
+        auto arcR     = radius - 3.0f;
+        auto lineW    = jmax (2.0f, arcR * 0.075f);
+        const float cx = bounds.getCentreX();
+        const float cy = bounds.getCentreY();
+
+        auto ledColor = findColour (Slider::rotarySliderFillColourId);
+
+        // 1. Ambient glow disc
+        {
+            ColourGradient aura (
+                ledColor.withAlpha (0.07f), cx, cy,
+                Colours::transparentBlack,   cx + radius + 6, cy,
+                true);
+            g.setGradientFill (aura);
+            g.fillEllipse (cx - radius - 6, cy - radius - 6,
+                           (radius + 6) * 2.0f, (radius + 6) * 2.0f);
+        }
+
+        // 2. Track arc background
+        {
+            Path bgArc;
+            bgArc.addCentredArc (cx, cy, arcR, arcR, 0.0f,
+                                  rotaryStartAngle, rotaryEndAngle, true);
+            g.setColour (Colour (0xFF07060E));
+            g.strokePath (bgArc, PathStrokeType (lineW,
+                PathStrokeType::curved, PathStrokeType::rounded));
+        }
+
+        // 3. Value arc with glow
+        if (sliderPos > 0.001f)
+        {
+            Path valArc;
+            valArc.addCentredArc (cx, cy, arcR, arcR, 0.0f,
+                                   rotaryStartAngle, toAngle, true);
+
+            g.setColour (ledColor.withAlpha (0.20f));
+            g.strokePath (valArc, PathStrokeType (lineW + 4.0f,
+                PathStrokeType::curved, PathStrokeType::rounded));
+
+            g.setColour (ledColor.brighter (0.05f));
+            g.strokePath (valArc, PathStrokeType (lineW,
+                PathStrokeType::curved, PathStrokeType::rounded));
+
+            // Tip dot
+            float tipX = cx + std::sin (toAngle) * arcR;
+            float tipY = cy - std::cos (toAngle) * arcR;
+            float dotR = lineW * 0.75f;
+            g.setColour (ledColor.brighter (0.5f));
+            g.fillEllipse (tipX - dotR, tipY - dotR, dotR * 2.0f, dotR * 2.0f);
+        }
+
+        // 4. Knob body — glossy sphere
+        auto knobR = radius * 0.62f;
+
+        // Dark base
+        g.setColour (Colour (0xFF07060C));
+        g.fillEllipse (cx - knobR, cy - knobR, knobR * 2.0f, knobR * 2.0f);
+
+        // Radial top-left specular (glossy)
+        {
+            ColourGradient spec (
+                Colours::white.withAlpha (0.15f), cx - knobR * 0.30f, cy - knobR * 0.35f,
+                Colours::transparentBlack,         cx + knobR * 0.20f, cy + knobR * 0.20f,
+                true);
+            g.setGradientFill (spec);
+            g.fillEllipse (cx - knobR, cy - knobR, knobR * 2.0f, knobR * 2.0f);
+        }
+
+        // Bottom shading (depth)
+        {
+            ColourGradient shade (
+                Colours::transparentBlack,        cx, cy + knobR * 0.10f,
+                Colours::black.withAlpha (0.40f), cx, cy + knobR,
+                false);
+            g.setGradientFill (shade);
+            g.fillEllipse (cx - knobR, cy - knobR, knobR * 2.0f, knobR * 2.0f);
+        }
+
+        // Subtle edge ring (lifts body off the surface)
+        g.setColour (Colours::white.withAlpha (0.05f));
+        g.drawEllipse (cx - knobR, cy - knobR, knobR * 2.0f, knobR * 2.0f, 1.0f);
+
+        // 5. Pointer line + tip dot
+        {
+            float pLen = knobR * 0.70f;
+            float tipX = cx + std::sin (toAngle) * pLen;
+            float tipY = cy - std::cos (toAngle) * pLen;
+
+            g.setColour (Colours::white.withAlpha (0.80f));
+            g.drawLine (cx, cy, tipX, tipY, 1.5f);
+
+            g.setColour (Colours::white);
+            g.fillEllipse (tipX - 2.0f, tipY - 2.0f, 4.0f, 4.0f);
+        }
+    }
+
+    // =========================================================================
+    //  Buttons — bevel + glow states
+    // =========================================================================
+    void drawButtonBackground (juce::Graphics& g,
+                                juce::Button& button,
+                                const juce::Colour& /*backgroundColour*/,
+                                bool isMouseOverButton,
+                                bool isButtonDown) override
+    {
+        const auto bounds = button.getLocalBounds().toFloat().reduced (2.0f);
+        const auto body   = isButtonDown ? bounds.translated (0.0f, 1.0f) : bounds;
+
+        // Drop shadow
+        {
+            const float sa = isButtonDown ? 0.25f : 0.50f;
+            const float ss = isButtonDown ? 1.0f  : 2.5f;
+            g.setColour (juce::Colours::black.withAlpha (sa));
+            g.fillRoundedRectangle (body.expanded (isButtonDown ? 0.5f : 1.5f)
+                                        .translated (0.0f, ss),
+                                    (float) Ht::kBtnR + 2.0f);
+        }
+
+        // Base fill — brighter on hover
+        {
+            const auto base = (isMouseOverButton && !isButtonDown)
+                                  ? juce::Colour (0xFF252038)
+                                  : juce::Colour (Ht::kPanelFill);
+            g.setColour (base);
+            g.fillRoundedRectangle (body, (float) Ht::kBtnR);
+        }
+
+        // Top highlight gradient (inverts on press)
+        {
+            const float tA = isButtonDown ? 0.02f : 0.12f;
+            const float bA = isButtonDown ? 0.09f : 0.00f;
+            juce::ColourGradient hl (
+                juce::Colours::white.withAlpha (tA), body.getX(), body.getY(),
+                juce::Colours::white.withAlpha (bA), body.getX(), body.getY() + body.getHeight() * 0.5f,
+                false);
+            g.setGradientFill (hl);
+            g.fillRoundedRectangle (body, (float) Ht::kBtnR);
+        }
+
+        // Bottom bevel
+        {
+            juce::ColourGradient bev (
+                juce::Colours::transparentBlack,          body.getX(), body.getY() + body.getHeight() * 0.55f,
+                juce::Colours::black.withAlpha (0.25f),   body.getX(), body.getBottom(),
+                false);
+            g.setGradientFill (bev);
+            g.fillRoundedRectangle (body, (float) Ht::kBtnR);
+        }
+
+        // Border / glow per state
+        const bool active = button.getToggleState();
+        if (active)
+        {
+            const juce::Colour glowCol = button.isColourSpecified (kActiveGlowColourId)
+                ? button.findColour (kActiveGlowColourId)
+                : juce::Colour (Ht::kPink);
+
+            // Pink → burgundy gradient fill overwrites the base fill
+            juce::ColourGradient activeFill (
+                glowCol,                         body.getX(),     body.getY(),
+                juce::Colour (Ht::kBurgun).brighter (0.4f), body.getRight(), body.getBottom(),
+                false);
+            g.setGradientFill (activeFill);
+            g.fillRoundedRectangle (body, (float) Ht::kBtnR);
+
+            // Outer neon glow
+            g.setColour (glowCol.withAlpha (0.40f));
+            g.drawRoundedRectangle (body.expanded (2.5f), (float) Ht::kBtnR + 2.0f, 5.0f);
+            // Inner border
+            g.setColour (glowCol);
+            g.drawRoundedRectangle (body, (float) Ht::kBtnR, 1.5f);
+        }
+        else if (isMouseOverButton)
+        {
+            g.setColour (juce::Colour (Ht::kCyan).withAlpha (0.75f));
+            g.drawRoundedRectangle (body, (float) Ht::kBtnR, 1.5f);
+        }
+        else
+        {
+            g.setColour (juce::Colour (Ht::kPanelBorder));
+            g.drawRoundedRectangle (bounds, (float) Ht::kBtnR, 1.0f);
+        }
+    }
+
+    void drawButtonText (juce::Graphics& g, juce::TextButton& button,
+                         bool /*isMouseOverButton*/, bool /*isButtonDown*/) override
+    {
+        g.setFont (Ht::Fonts::ui (11.0f));
+        g.setColour (button.getToggleState()
+                         ? juce::Colours::white
+                         : juce::Colour (Ht::kTextLo));
+        // false = clip without "..." so no label ever shows as "Store..."
+        g.drawText (button.getButtonText(), button.getLocalBounds(),
+                    juce::Justification::centred, false);
+    }
+
+    // =========================================================================
+    //  Linear slider — recessed track + disc thumb
+    // =========================================================================
+    void drawLinearSlider (juce::Graphics& g,
+                           int x, int y, int width, int height,
+                           float sliderPos,
+                           float /*minSliderPos*/, float /*maxSliderPos*/,
+                           const juce::Slider::SliderStyle /*style*/,
+                           juce::Slider& slider) override
+    {
+        using namespace juce;
+        const float trackH  = 4.0f;
+        const float trackCY = static_cast<float> (y) + static_cast<float> (height) * 0.5f;
+        const float trackX  = static_cast<float> (x);
+        const float trackW  = static_cast<float> (width);
+        const auto  track   = Rectangle<float> (trackX, trackCY - trackH * 0.5f, trackW, trackH);
+
+        auto fillColor = findColour (Slider::rotarySliderFillColourId);
+
+        // Outer rim
+        g.setColour (Colour (0xFF3C3060));
+        g.fillRoundedRectangle (track.expanded (1.0f, 1.5f), 4.0f);
+
+        // Recessed channel
+        g.setColour (Colour (0xFF06040E));
+        g.fillRoundedRectangle (track, 3.0f);
+
+        // Inner shadow
+        {
+            ColourGradient shadow (
+                Colours::black.withAlpha (0.55f), trackX, track.getY(),
+                Colours::transparentBlack,         trackX, track.getBottom(), false);
+            g.setGradientFill (shadow);
+            g.fillRoundedRectangle (track, 3.0f);
+        }
+
+        // Fill
+        const float fillW = sliderPos - trackX;
+        if (fillW > 1.0f)
+        {
+            auto fillRect = track.withWidth (fillW);
+
+            g.setColour (fillColor.withAlpha (0.18f));
+            g.fillRoundedRectangle (fillRect.expanded (0.0f, 2.5f), 4.0f);
+
+            ColourGradient grad (
+                fillColor.brighter (0.4f), fillRect.getX(),    trackCY,
+                fillColor,                 fillRect.getRight(), trackCY, false);
+            g.setGradientFill (grad);
+            g.fillRoundedRectangle (fillRect, 3.0f);
+
+            g.setColour (Colours::white.withAlpha (0.12f));
+            g.fillRoundedRectangle (fillRect.withHeight (trackH * 0.45f), 2.0f);
+        }
+
+        // Thumb
+        const float thumbR  = slider.isMouseOverOrDragging() ? 9.0f : 8.0f;
+        const float thumbCX = sliderPos;
+        const float thumbCY = trackCY;
+
+        if (slider.isMouseOverOrDragging())
+        {
+            g.setColour (fillColor.withAlpha (0.30f));
+            g.fillEllipse (thumbCX - thumbR - 4.0f, thumbCY - thumbR - 4.0f,
+                           (thumbR + 4.0f) * 2.0f, (thumbR + 4.0f) * 2.0f);
+        }
+
+        g.setColour (Colours::black.withAlpha (0.45f));
+        g.fillEllipse (thumbCX - thumbR + 1.0f, thumbCY - thumbR + 1.5f,
+                       thumbR * 2.0f, thumbR * 2.0f);
+
+        g.setColour (Colour (0xFFE8E5F0));
+        g.fillEllipse (thumbCX - thumbR, thumbCY - thumbR, thumbR * 2.0f, thumbR * 2.0f);
+
+        {
+            ColourGradient hl (
+                Colours::white.withAlpha (0.60f), thumbCX, thumbCY - thumbR,
+                Colours::transparentWhite,         thumbCX, thumbCY, false);
+            g.setGradientFill (hl);
+            g.fillEllipse (thumbCX - thumbR, thumbCY - thumbR, thumbR * 2.0f, thumbR * 2.0f);
+        }
+
+        g.setColour (fillColor.brighter (0.1f).withAlpha (0.85f));
+        g.drawEllipse (thumbCX - thumbR, thumbCY - thumbR,
+                       thumbR * 2.0f, thumbR * 2.0f, 1.5f);
+    }
+
+    int getSliderThumbRadius (juce::Slider& /*s*/) override { return 9; }
+
+    // =========================================================================
+    //  ComboBox — dark field, neon border
+    // =========================================================================
+    void drawComboBox (juce::Graphics& g,
+                       int width, int height,
+                       bool /*isButtonDown*/,
+                       int /*buttonX*/, int /*buttonY*/,
+                       int /*buttonW*/, int /*buttonH*/,
+                       juce::ComboBox& box) override
+    {
+        auto bounds = juce::Rectangle<float> (0.0f, 0.0f, (float) width, (float) height);
+        bool focused = box.hasKeyboardFocus (true);
+
+        // Body
+        g.setColour (juce::Colour (Ht::kBgPrimary));
+        g.fillRoundedRectangle (bounds, (float) Ht::kBtnR);
+
+        // Border
+        g.setColour (focused ? juce::Colour (Ht::kCyan).withAlpha (0.65f)
+                             : juce::Colour (Ht::kPanelBorder));
+        g.drawRoundedRectangle (bounds.reduced (0.5f), (float) Ht::kBtnR, 1.0f);
+
+        // Dropdown arrow
+        const float acx = (float) width - 12.0f;
+        const float acy = (float) height * 0.5f;
+        juce::Path arrow;
+        arrow.addTriangle (acx - 4.0f, acy - 2.0f,
+                           acx + 4.0f, acy - 2.0f,
+                           acx,        acy + 3.5f);
+        g.setColour (juce::Colour (Ht::kCyan).withAlpha (focused ? 0.85f : 0.55f));
+        g.fillPath (arrow);
+    }
+
+    void positionComboBoxText (juce::ComboBox& box, juce::Label& label) override
+    {
+        label.setBounds (6, 0, box.getWidth() - 22, box.getHeight());
+        label.setFont (getComboBoxFont (box));
+        label.setColour (juce::Label::textColourId,
+                         juce::Colour (Ht::kTextHi));
+    }
+
+    juce::Font getComboBoxFont (juce::ComboBox& /*box*/) override
+    {
+        return Ht::Fonts::ui (12.0f);
+    }
+
+    // =========================================================================
+    //  Labels
+    // =========================================================================
+    juce::Font getLabelFont (juce::Label& label) override
+    {
+        // Use the compact header font for narrow labels (knob labels on page 2)
+        // so text like "OVERSAMPLE", "RELEASE" etc. fit without truncation.
+        if (label.getWidth() > 0 && label.getWidth() <= 76)
+            return Ht::Fonts::header (9.5f);
+        return Ht::Fonts::ui (11.0f);
+    }
+
+    void drawLabel (juce::Graphics& g, juce::Label& label) override
+    {
+        if (label.isBeingEdited()) return;
+        g.setColour (label.findColour (juce::Label::textColourId));
+        g.setFont (getLabelFont (label));
+        auto area = label.getBorderSize().subtractedFrom (label.getLocalBounds());
+        // Allow mild horizontal compression (0.7) before clipping so long words
+        // like "OVERSAMPLE" or "PLACEMENT" can squeeze into narrow bounds.
+        g.drawFittedText (label.getText(), area,
+                          label.getJustificationType(), 1, 0.70f);
+    }
+
+    // =========================================================================
+    //  Popup menu — minimal dark style
+    // =========================================================================
+    void drawPopupMenuBackground (juce::Graphics& g, int width, int height) override
+    {
+        auto bounds = juce::Rectangle<float> (0.0f, 0.0f, (float) width, (float) height);
+        g.setColour (juce::Colour (Ht::kBgSecondary));
+        g.fillRoundedRectangle (bounds, (float) Ht::kCardR);
+        g.setColour (juce::Colour (Ht::kPanelBorder));
+        g.drawRoundedRectangle (bounds.reduced (0.5f), (float) Ht::kCardR, 1.0f);
+    }
+
+    void drawPopupMenuItem (juce::Graphics& g,
+                             const juce::Rectangle<int>& area,
+                             bool isSeparator, bool isActive,
+                             bool isHighlighted, bool /*isTicked*/,
+                             bool /*hasSubMenu*/,
+                             const juce::String& text,
+                             const juce::String& /*shortcutKeyText*/,
+                             const juce::Drawable* /*icon*/,
+                             const juce::Colour* /*textColour*/) override
+    {
+        if (isSeparator)
+        {
+            g.setColour (juce::Colour (Ht::kPanelBorder));
+            g.fillRect (area.withSizeKeepingCentre (area.getWidth() - 20, 1));
+            return;
+        }
+
+        if (isHighlighted && isActive)
+        {
+            g.setColour (juce::Colour (Ht::kPink).withAlpha (0.25f));
+            g.fillRoundedRectangle (area.reduced (4, 2).toFloat(), 4.0f);
+        }
+
+        g.setColour (isActive ? juce::Colour (Ht::kTextHi)
+                              : juce::Colour (Ht::kTextMut));
+        g.setFont (Ht::Fonts::ui (12.0f));
+        g.drawText (text, area.reduced (10, 0),
+                    juce::Justification::centredLeft, true);
+    }
+
+    // =========================================================================
+    //  Alert window
+    // =========================================================================
+    void drawAlertBox (juce::Graphics& g, juce::AlertWindow& alert,
+                       const juce::Rectangle<int>& textArea,
+                       juce::TextLayout& layout) override
+    {
+        auto bounds = alert.getLocalBounds().toFloat();
+        g.setColour (juce::Colour (Ht::kBgSecondary));
+        g.fillRoundedRectangle (bounds, (float) Ht::kCardR);
+        g.setColour (juce::Colour (Ht::kPanelBorder));
+        g.drawRoundedRectangle (bounds.reduced (0.5f), (float) Ht::kCardR, 1.0f);
+        layout.draw (g, textArea.toFloat());
+    }
+};
