@@ -66,7 +66,7 @@ HYPERLUSTAudioProcessorEditor::HYPERLUSTAudioProcessorEditor(HYPERLUSTAudioProce
     addAndMakeVisible(*dualToneKnob);
 
     setupCombo(modeCombo, modeLabel, "MODE",
-               {"Fuzz 1", "Fuzz 2", "Fuzz 3", "Gain Boost"});
+               {"Fuzz 1", "Fuzz 2", "Fuzz 3", "Fuzz 4", "Gain Boost"});
 
     // -------------------------------------------------------------------------
     // Row 2 — Mid EQ

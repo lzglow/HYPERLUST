@@ -5,10 +5,12 @@ juce::AudioProcessorValueTreeState::ParameterLayout HYPERLUSTAudioProcessor::cre
 {
     juce::AudioProcessorValueTreeState::ParameterLayout layout;
     
-    // Mode (Choice: 4 positions - 3 fuzz voices + Gain Boost). Default = Gain Boost.
+    // Mode (Choice: 5 positions - 4 fuzz voices + Gain Boost). Default = Gain Boost.
+    // Fuzz 3 (bias-sag/vintage-transistor) restored 2026-07-19 — PROTOTYPE pending
+    // Priya/Lauren sign-off, see Notion Action Items.
     layout.add(std::make_unique<juce::AudioParameterChoice>(
         ParamIDs::mode, "Mode",
-        juce::StringArray{"Fuzz 1", "Fuzz 2", "Fuzz 3", "Gain Boost"}, 3));
+        juce::StringArray{"Fuzz 1", "Fuzz 2", "Fuzz 3", "Fuzz 4", "Gain Boost"}, 4));
     
     // Gain (0-60 dB, logarithmic)
     layout.add(std::make_unique<juce::AudioParameterFloat>(
