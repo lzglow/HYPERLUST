@@ -6,6 +6,7 @@
 #include "LookAndFeel.h"
 #include "SpectrumAnalyzer.h"
 #include "DualKnob.h"
+#include "VisualEngine.h"
 
 class HYPERLUSTAudioProcessorEditor : public juce::AudioProcessorEditor,
                                       private juce::AudioProcessorValueTreeState::Listener,
@@ -37,6 +38,7 @@ private:
     HYPERLUSTAudioProcessor& audioProcessor;
     HyperlustLookAndFeel customLookAndFeel;
     SpectrumAnalyzer spectrumAnalyzer;
+    VisualEngine visualEngine;
 
     // Sliders
     juce::Slider gainSlider, levelSlider, inputGainSlider;
@@ -123,10 +125,6 @@ private:
     // Page transition fade
     float  pageTransitionAlpha   = 0.0f;
     double pageTransitionStartMs = 0.0;
-
-    // Underglow animation state (GUI thread only)
-    float underglowLevel    = 0.0f;
-    float underglowBreathPh = 0.0f;
 
     // Page 1 sublabels (descriptive text below each main knob)
     juce::Label gainSubLabel, levelSubLabel, inputGainSubLabel, toneSubLabel;

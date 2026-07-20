@@ -31,6 +31,7 @@
 		0099C0C001105FDEA1C87958 /* include_juce_gui_extra.mm */ = {isa = PBXBuildFile; fileRef = 94514E5FA2EC3849CBB5D5D7; };
 		02F48C5D41614EC3F9E47A16 /* CoreAudio.framework */ = {isa = PBXBuildFile; fileRef = E1E64327A955864BDA2F56D3; };
 		037BC4202E2CA489D046E107 /* MetalKit.framework */ = {isa = PBXBuildFile; fileRef = C7D11FA2E1DF71AD37683806; settings = { ATTRIBUTES = (Weak, ); }; };
+		07E4148E8407D729E8280969 /* VisualEngine.cpp */ = {isa = PBXBuildFile; fileRef = 9B9C522C9166024DBBE5CDA7; };
 		0C5D31A32F6DA8ED306B0680 /* Metal.framework */ = {isa = PBXBuildFile; fileRef = CE8F25B18BE685C481E8B2CE; settings = { ATTRIBUTES = (Weak, ); }; };
 		0ED75E2027C31A9D50FCF1CD /* include_juce_audio_processors_ara.cpp */ = {isa = PBXBuildFile; fileRef = 953963DC9887C810211EDC98; };
 		0F19B1BF0F00301C18BB1E32 /* SpectralGranularGate.cpp */ = {isa = PBXBuildFile; fileRef = C1DCC7C3969E1450CC84C36C; };
@@ -155,6 +156,7 @@
 		953963DC9887C810211EDC98 /* include_juce_audio_processors_ara.cpp */ /* include_juce_audio_processors_ara.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = include_juce_audio_processors_ara.cpp; path = ../../JuceLibraryCode/include_juce_audio_processors_ara.cpp; sourceTree = SOURCE_ROOT; };
 		96AE49E08BA371451090CF81 /* juce_graphics */ /* juce_graphics */ = {isa = PBXFileReference; lastKnownFileType = folder; name = juce_graphics; path = /Users/laurenzarate/JUCE/modules/juce_graphics; sourceTree = "<absolute>"; };
 		9857F6FD9D0F15009B74A40C /* JucePluginDefines.h */ /* JucePluginDefines.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = JucePluginDefines.h; path = ../../JuceLibraryCode/JucePluginDefines.h; sourceTree = SOURCE_ROOT; };
+		9B9C522C9166024DBBE5CDA7 /* VisualEngine.cpp */ /* VisualEngine.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = VisualEngine.cpp; path = ../../Source/VisualEngine.cpp; sourceTree = SOURCE_ROOT; };
 		9C346A150B5FFEB0BA8820EF /* include_juce_audio_devices.mm */ /* include_juce_audio_devices.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = include_juce_audio_devices.mm; path = ../../JuceLibraryCode/include_juce_audio_devices.mm; sourceTree = SOURCE_ROOT; };
 		9C82587CD38DEC3F1D170770 /* juce_audio_plugin_client */ /* juce_audio_plugin_client */ = {isa = PBXFileReference; lastKnownFileType = folder; name = juce_audio_plugin_client; path = /Users/laurenzarate/JUCE/modules/juce_audio_plugin_client; sourceTree = "<absolute>"; };
 		9D3106D5001FEE5906C91174 /* juce_audio_devices */ /* juce_audio_devices */ = {isa = PBXFileReference; lastKnownFileType = folder; name = juce_audio_devices; path = /Users/laurenzarate/JUCE/modules/juce_audio_devices; sourceTree = "<absolute>"; };
@@ -168,6 +170,7 @@
 		BCB37B83140B3B5DBCE6BC01 /* include_juce_audio_plugin_client_ARA.cpp */ /* include_juce_audio_plugin_client_ARA.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = include_juce_audio_plugin_client_ARA.cpp; path = ../../JuceLibraryCode/include_juce_audio_plugin_client_ARA.cpp; sourceTree = SOURCE_ROOT; };
 		C04240849A1FDA6265AE072C /* SafetyLimiter.cpp */ /* SafetyLimiter.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = SafetyLimiter.cpp; path = ../../Source/SafetyLimiter.cpp; sourceTree = SOURCE_ROOT; };
 		C1DCC7C3969E1450CC84C36C /* SpectralGranularGate.cpp */ /* SpectralGranularGate.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = SpectralGranularGate.cpp; path = ../../Source/SpectralGranularGate.cpp; sourceTree = SOURCE_ROOT; };
+		C3DB748E89393E5888FF3ACF /* VisualEngine.h */ /* VisualEngine.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = VisualEngine.h; path = ../../Source/VisualEngine.h; sourceTree = SOURCE_ROOT; };
 		C436C811E4268476E7DC209D /* include_juce_gui_basics.mm */ /* include_juce_gui_basics.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = include_juce_gui_basics.mm; path = ../../JuceLibraryCode/include_juce_gui_basics.mm; sourceTree = SOURCE_ROOT; };
 		C53A07F0F73B4B2539647BF2 /* include_juce_audio_plugin_client_AU_2.mm */ /* include_juce_audio_plugin_client_AU_2.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = include_juce_audio_plugin_client_AU_2.mm; path = ../../JuceLibraryCode/include_juce_audio_plugin_client_AU_2.mm; sourceTree = SOURCE_ROOT; };
 		C71FAAEDE394AF8398C7A514 /* include_juce_audio_utils.mm */ /* include_juce_audio_utils.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = include_juce_audio_utils.mm; path = ../../JuceLibraryCode/include_juce_audio_utils.mm; sourceTree = SOURCE_ROOT; };
@@ -313,6 +316,8 @@
 				CAF92381E59DD0BDA881D3A5,
 				30A5B55320F05C23DE18AB45,
 				935FDCD8F5F48889327EEACE,
+				C3DB748E89393E5888FF3ACF,
+				9B9C522C9166024DBBE5CDA7,
 				E88A0BDEA9EA1CF9FC867FB2,
 				353B96E89111A6B986C66886,
 				EEAB984B0FC6EB171D022889,
@@ -893,6 +898,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A5A8E4F09D995A5A2D5A4724,
+				07E4148E8407D729E8280969,
 				D6F8FD8CA46588883C91DBC7,
 				C6A744654D88D282A3A74F91,
 				5E23BD966E515C49E062B276,

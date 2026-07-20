@@ -402,29 +402,7 @@ void HYPERLUSTAudioProcessorEditor::paint(juce::Graphics& g)
     const float xS = W / 800.0f;
 
     // ── Animated background ───────────────────────────────────────────────────
-    {
-        double now = juce::Time::getMillisecondCounterHiRes() * 0.001;
-        float  p1  = static_cast<float> (std::fmod (now * 0.033,
-                         juce::MathConstants<double>::twoPi));
-        float  p2  = static_cast<float> (std::fmod (now * 0.019,
-                         juce::MathConstants<double>::twoPi));
-        float  s1  = (std::sin (p1) + 1.0f) * 0.5f;
-        float  s2  = (std::sin (p2) + 1.0f) * 0.5f;
-
-        g.setColour (Ht::bgPrimary());
-        g.fillAll();
-
-        juce::Colour tl = juce::Colour (0xFF3A0052)
-                              .interpolatedWith (juce::Colour (0xFF6A0040), s1);
-        juce::Colour br = juce::Colour (0xFF0A0628)
-                              .interpolatedWith (juce::Colour (0xFF1A0A40), s2);
-
-        juce::ColourGradient wash (tl.withAlpha (0.22f + s1 * 0.10f), 0.f, 0.f,
-                                    br.withAlpha (0.18f + s2 * 0.08f), W,   H, false);
-        wash.addColour (0.50, juce::Colour (0xFF0D0628).withAlpha (0.12f));
-        g.setGradientFill (wash);
-        g.fillAll();
-    }
+    visualEngine.paintAnimatedBackground (g, getLocalBounds().toFloat(), Ht::bgPrimary());
 
     // ── Header panel strip (y=0 to y=32) ────────────────────────────────────
     {
@@ -518,43 +496,7 @@ void HYPERLUSTAudioProcessorEditor::paint(juce::Graphics& g)
 
     // ── Reactive RGB underglow ────────────────────────────────────────────────
     // Drawn last so it bleeds through controls; controls paint on top via JUCE hierarchy.
-    {
-        const float breathe   = (std::sin (underglowBreathPh) + 1.0f) * 0.5f;
-        const float idleFloor = 0.04f + breathe * 0.03f;
-        const float intensity = juce::jmax (idleFloor, underglowLevel);
-
-        // Underglow occupies the bottom strip (top 60px of bottom 80px)
-        const float glowTop = H - 80.0f;
-        const float glowBot = H;
-
-        // Centre pink bloom
-        juce::ColourGradient pinkBloom (
-            Ht::pink().withAlpha (intensity * 0.70f), W * 0.5f, glowBot,
-            juce::Colours::transparentBlack,                         W * 0.5f, glowTop,
-            false);
-        g.setGradientFill (pinkBloom);
-        g.fillRect (0.0f, glowTop, W, glowBot - glowTop);
-
-        // Left orange wing
-        juce::ColourGradient leftWing (
-            Ht::orange().withAlpha (intensity * 0.50f), 0.0f, glowBot,
-            juce::Colours::transparentBlack,                           W * 0.50f, glowTop,
-            false);
-        g.setGradientFill (leftWing);
-        g.fillRect (0.0f, glowTop, W * 0.55f, glowBot - glowTop);
-
-        // Right orange wing (symmetric)
-        juce::ColourGradient rightWing (
-            Ht::orange().withAlpha (intensity * 0.50f), W, glowBot,
-            juce::Colours::transparentBlack,                           W * 0.50f, glowTop,
-            false);
-        g.setGradientFill (rightWing);
-        g.fillRect (W * 0.45f, glowTop, W * 0.55f, glowBot - glowTop);
-
-        // Thin bright scan line at the top edge of the glow strip
-        g.setColour (Ht::pink().withAlpha (intensity * 0.55f));
-        g.drawHorizontalLine (static_cast<int> (glowTop), 0.0f, W);
-    }
+    visualEngine.paintReactiveUnderglow (g, getLocalBounds().toFloat(), Ht::pink(), Ht::orange());
 }
 
 // =============================================================================
@@ -785,13 +727,8 @@ void HYPERLUSTAudioProcessorEditor::timerCallback()
         }
         // Off → target stays 0, level decays to zero
 
-        const float alpha = (target > underglowLevel) ? 0.20f : 0.04f;
-        underglowLevel += alpha * (target - underglowLevel);
+        visualEngine.update (target);
     }
-
-    // Breathing phase — always advances for idle animation
-    underglowBreathPh = std::fmod (underglowBreathPh + 0.005f,
-                                   juce::MathConstants<float>::twoPi);
 
     repaint();
 }

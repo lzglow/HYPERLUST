@@ -72,6 +72,7 @@ target_sources(HYPERLUST PRIVATE
     Source/DualKnob.cpp
     Source/SnapKnob.cpp
     Source/FuzzCore.cpp
+    Source/VisualEngine.cpp
     Source/ToneStack.cpp
     Source/BiquadShelves.cpp
     Source/MicroDelay.cpp

@@ -21,6 +21,10 @@
             file="Source/FuzzCore.h"/>
       <FILE id="FuzzCore_cpp" name="FuzzCore.cpp" compile="1" resource="0"
             file="Source/FuzzCore.cpp"/>
+      <FILE id="VisualEngine_h" name="VisualEngine.h" compile="0" resource="0"
+            file="Source/VisualEngine.h"/>
+      <FILE id="VisualEngine_cpp" name="VisualEngine.cpp" compile="1" resource="0"
+            file="Source/VisualEngine.cpp"/>
       <FILE id="BiquadShelves_h" name="BiquadShelves.h" compile="0" resource="0"
             file="Source/BiquadShelves.h"/>
       <FILE id="BiquadShelves_cpp" name="BiquadShelves.cpp" compile="1" resource="0"
