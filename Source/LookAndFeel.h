@@ -139,36 +139,85 @@ public:
             g.fillEllipse (tipX - dotR, tipY - dotR, dotR * 2.0f, dotR * 2.0f);
         }
 
-        // 4. Knob body — glossy sphere
+        // 4. Knob body — brushed-metal disc with knurled edge
         auto knobR = radius * 0.62f;
 
-        // Dark base
-        g.setColour (Colour (0xFF07060C));
-        g.fillEllipse (cx - knobR, cy - knobR, knobR * 2.0f, knobR * 2.0f);
+        // Knurled outer edge — short radial ticks reading as a machined metal
+        // rim, drawn before the disc so the disc's edge ring sits cleanly on top.
+        {
+            const int    numTicks = 32;
+            const float  tickLen  = knobR * 0.10f;
+            for (int t = 0; t < numTicks; ++t)
+            {
+                const float ang = (float) t / (float) numTicks * MathConstants<float>::twoPi;
+                const float sx  = cx + std::sin (ang) * (knobR - tickLen * 0.5f);
+                const float sy  = cy - std::cos (ang) * (knobR - tickLen * 0.5f);
+                const float ex  = cx + std::sin (ang) * (knobR + tickLen * 0.5f);
+                const float ey  = cy - std::cos (ang) * (knobR + tickLen * 0.5f);
+                g.setColour (Colours::black.withAlpha (0.35f));
+                g.drawLine (sx, sy, ex, ey, 0.8f);
+            }
+        }
 
-        // Radial top-left specular (glossy)
+        // Metallic base — multi-stop linear sweep (dark steel → mid → dark),
+        // reads as a brushed metal disc rather than a flat matte fill.
+        {
+            ColourGradient metal (
+                Colour (0xFF3A3A42), cx - knobR, cy - knobR,
+                Colour (0xFF0A0A0E), cx + knobR, cy + knobR, false);
+            metal.addColour (0.35, Colour (0xFF55555F));
+            metal.addColour (0.55, Colour (0xFF222228));
+            g.setGradientFill (metal);
+            g.fillEllipse (cx - knobR, cy - knobR, knobR * 2.0f, knobR * 2.0f);
+        }
+
+        // Sharp primary specular hotspot (tight, bright — reads as polished
+        // metal catching a point light, not a soft diffuse plastic sheen).
         {
             ColourGradient spec (
-                Colours::white.withAlpha (0.15f), cx - knobR * 0.30f, cy - knobR * 0.35f,
-                Colours::transparentBlack,         cx + knobR * 0.20f, cy + knobR * 0.20f,
+                Colours::white.withAlpha (0.55f), cx - knobR * 0.32f, cy - knobR * 0.38f,
+                Colours::transparentBlack,         cx - knobR * 0.05f, cy - knobR * 0.05f,
                 true);
             g.setGradientFill (spec);
             g.fillEllipse (cx - knobR, cy - knobR, knobR * 2.0f, knobR * 2.0f);
         }
 
-        // Bottom shading (depth)
+        // Secondary dim highlight, opposite side — sells the round 3D form.
+        {
+            ColourGradient spec2 (
+                Colours::white.withAlpha (0.12f), cx + knobR * 0.35f, cy + knobR * 0.30f,
+                Colours::transparentBlack,         cx + knobR * 0.05f, cy + knobR * 0.05f,
+                true);
+            g.setGradientFill (spec2);
+            g.fillEllipse (cx - knobR, cy - knobR, knobR * 2.0f, knobR * 2.0f);
+        }
+
+        // Bottom shading (depth/ambient occlusion)
         {
             ColourGradient shade (
                 Colours::transparentBlack,        cx, cy + knobR * 0.10f,
-                Colours::black.withAlpha (0.40f), cx, cy + knobR,
+                Colours::black.withAlpha (0.45f), cx, cy + knobR,
                 false);
             g.setGradientFill (shade);
             g.fillEllipse (cx - knobR, cy - knobR, knobR * 2.0f, knobR * 2.0f);
         }
 
-        // Subtle edge ring (lifts body off the surface)
-        g.setColour (Colours::white.withAlpha (0.05f));
-        g.drawEllipse (cx - knobR, cy - knobR, knobR * 2.0f, knobR * 2.0f, 1.0f);
+        // Bright metal edge catch-light (thin rim-light arc, top-left) +
+        // dark contact shadow edge (bottom-right) — the two together are what
+        // sell "machined metal disc" rather than a flat painted circle.
+        {
+            Path rimLight;
+            rimLight.addCentredArc (cx, cy, knobR - 0.5f, knobR - 0.5f, 0.0f,
+                MathConstants<float>::pi * 1.15f, MathConstants<float>::pi * 1.95f, true);
+            g.setColour (Colours::white.withAlpha (0.30f));
+            g.strokePath (rimLight, PathStrokeType (1.0f));
+
+            Path rimShadow;
+            rimShadow.addCentredArc (cx, cy, knobR - 0.5f, knobR - 0.5f, 0.0f,
+                MathConstants<float>::pi * 0.15f, MathConstants<float>::pi * 0.95f, true);
+            g.setColour (Colours::black.withAlpha (0.35f));
+            g.strokePath (rimShadow, PathStrokeType (1.0f));
+        }
 
         // 5. Pointer line + tip dot
         {
