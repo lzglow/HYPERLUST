@@ -14,50 +14,60 @@ public:
     static constexpr int kActiveGlowColourId = 0x10870001;
     HyperlustLookAndFeel()
     {
+        refreshColours();
+    }
+
+    // Re-resolves every cached JUCE ColourId from Ht::currentPalette(). JUCE's
+    // setColour() calls populate a per-instance lookup table once — findColour()
+    // reads that cache, it does not re-derive from Ht:: on its own — so this
+    // must be called again whenever the active STYLE palette changes, or the
+    // cached colours will silently keep showing the old theme.
+    void refreshColours()
+    {
         // ── Sliders ────────────────────────────────────────────────────────
-        setColour (juce::Slider::thumbColourId,               juce::Colour (Ht::kPink));
-        setColour (juce::Slider::rotarySliderFillColourId,    juce::Colour (Ht::kPink));
+        setColour (juce::Slider::thumbColourId,               Ht::pink());
+        setColour (juce::Slider::rotarySliderFillColourId,    Ht::pink());
         setColour (juce::Slider::rotarySliderOutlineColourId, juce::Colour (0xFF090814));
         setColour (juce::Slider::trackColourId,               juce::Colour (0xFF090814));
-        setColour (juce::Slider::backgroundColourId,          juce::Colour (Ht::kBgSecondary));
+        setColour (juce::Slider::backgroundColourId,          Ht::bgSecondary());
 
         // ── Buttons ────────────────────────────────────────────────────────
-        setColour (juce::TextButton::buttonColourId,   juce::Colour (Ht::kPanelFill));
-        setColour (juce::TextButton::buttonOnColourId, juce::Colour (Ht::kPanelFill));
-        setColour (juce::TextButton::textColourOffId,  juce::Colour (Ht::kTextLo));
-        setColour (juce::TextButton::textColourOnId,   juce::Colour (Ht::kTextHi));
+        setColour (juce::TextButton::buttonColourId,   Ht::panelFill());
+        setColour (juce::TextButton::buttonOnColourId, Ht::panelFill());
+        setColour (juce::TextButton::textColourOffId,  Ht::textLo());
+        setColour (juce::TextButton::textColourOnId,   Ht::textHi());
 
         // ── ComboBox ───────────────────────────────────────────────────────
-        setColour (juce::ComboBox::backgroundColourId,         juce::Colour (Ht::kBgPrimary));
-        setColour (juce::ComboBox::outlineColourId,            juce::Colour (Ht::kPanelBorder));
-        setColour (juce::ComboBox::textColourId,               juce::Colour (Ht::kTextHi));
-        setColour (juce::ComboBox::arrowColourId,              juce::Colour (Ht::kCyan).withAlpha (0.65f));
-        setColour (juce::ComboBox::focusedOutlineColourId,     juce::Colour (Ht::kCyan).withAlpha (0.65f));
+        setColour (juce::ComboBox::backgroundColourId,         Ht::bgPrimary());
+        setColour (juce::ComboBox::outlineColourId,            Ht::panelBorder());
+        setColour (juce::ComboBox::textColourId,               Ht::textHi());
+        setColour (juce::ComboBox::arrowColourId,              Ht::cyan().withAlpha (0.65f));
+        setColour (juce::ComboBox::focusedOutlineColourId,     Ht::cyan().withAlpha (0.65f));
 
         // ── Labels ─────────────────────────────────────────────────────────
-        setColour (juce::Label::textColourId,           juce::Colour (Ht::kTextLo));
+        setColour (juce::Label::textColourId,           Ht::textLo());
         setColour (juce::Label::backgroundColourId,     juce::Colours::transparentBlack);
         setColour (juce::Label::outlineColourId,        juce::Colours::transparentBlack);
 
         // ── PopupMenu ──────────────────────────────────────────────────────
         setColour (juce::PopupMenu::backgroundColourId,
-                   juce::Colour (Ht::kBgSecondary));
-        setColour (juce::PopupMenu::textColourId,               juce::Colour (Ht::kTextHi));
+                   Ht::bgSecondary());
+        setColour (juce::PopupMenu::textColourId,               Ht::textHi());
         setColour (juce::PopupMenu::highlightedBackgroundColourId,
-                   juce::Colour (Ht::kPink).withAlpha (0.30f));
-        setColour (juce::PopupMenu::highlightedTextColourId,    juce::Colour (Ht::kTextHi));
+                   Ht::pink().withAlpha (0.30f));
+        setColour (juce::PopupMenu::highlightedTextColourId,    Ht::textHi());
 
         // ── AlertWindow ────────────────────────────────────────────────────
-        setColour (juce::AlertWindow::backgroundColourId, juce::Colour (Ht::kBgSecondary));
-        setColour (juce::AlertWindow::textColourId,       juce::Colour (Ht::kTextHi));
-        setColour (juce::AlertWindow::outlineColourId,    juce::Colour (Ht::kPanelBorder));
+        setColour (juce::AlertWindow::backgroundColourId, Ht::bgSecondary());
+        setColour (juce::AlertWindow::textColourId,       Ht::textHi());
+        setColour (juce::AlertWindow::outlineColourId,    Ht::panelBorder());
 
         // ── TextEditor (inside AlertWindow) ────────────────────────────────
-        setColour (juce::TextEditor::backgroundColourId, juce::Colour (Ht::kBgPrimary));
-        setColour (juce::TextEditor::textColourId,       juce::Colour (Ht::kTextHi));
-        setColour (juce::TextEditor::outlineColourId,    juce::Colour (Ht::kPanelBorder));
-        setColour (juce::TextEditor::focusedOutlineColourId, juce::Colour (Ht::kCyan).withAlpha (0.65f));
-        setColour (juce::TextEditor::highlightColourId,  juce::Colour (Ht::kPink).withAlpha (0.35f));
+        setColour (juce::TextEditor::backgroundColourId, Ht::bgPrimary());
+        setColour (juce::TextEditor::textColourId,       Ht::textHi());
+        setColour (juce::TextEditor::outlineColourId,    Ht::panelBorder());
+        setColour (juce::TextEditor::focusedOutlineColourId, Ht::cyan().withAlpha (0.65f));
+        setColour (juce::TextEditor::highlightColourId,  Ht::pink().withAlpha (0.35f));
     }
 
     // =========================================================================
@@ -67,7 +77,7 @@ public:
                            int x, int y, int width, int height,
                            float sliderPos,
                            float rotaryStartAngle, float rotaryEndAngle,
-                           juce::Slider& /*slider*/) override
+                           juce::Slider& slider) override
     {
         using namespace juce;
         auto bounds   = Rectangle<float> (x, y, width, height).reduced (8.0f);
@@ -78,7 +88,12 @@ public:
         const float cx = bounds.getCentreX();
         const float cy = bounds.getCentreY();
 
-        auto ledColor = findColour (Slider::rotarySliderFillColourId);
+        // slider.findColour() checks the SLIDER's own per-component override
+        // first (e.g. the cyan/pink LED ring coding set in refreshLedRingColours())
+        // before falling back to this LookAndFeel's shared default — calling
+        // bare findColour() here would skip that check entirely and always
+        // return the shared default, which is the bug this replaced.
+        auto ledColor = slider.findColour (Slider::rotarySliderFillColourId);
 
         // 1. Ambient glow disc
         {
@@ -195,7 +210,7 @@ public:
         {
             const auto base = (isMouseOverButton && !isButtonDown)
                                   ? juce::Colour (0xFF252038)
-                                  : juce::Colour (Ht::kPanelFill);
+                                  : Ht::panelFill();
             g.setColour (base);
             g.fillRoundedRectangle (body, (float) Ht::kBtnR);
         }
@@ -228,12 +243,12 @@ public:
         {
             const juce::Colour glowCol = button.isColourSpecified (kActiveGlowColourId)
                 ? button.findColour (kActiveGlowColourId)
-                : juce::Colour (Ht::kPink);
+                : Ht::pink();
 
             // Pink → burgundy gradient fill overwrites the base fill
             juce::ColourGradient activeFill (
                 glowCol,                         body.getX(),     body.getY(),
-                juce::Colour (Ht::kBurgun).brighter (0.4f), body.getRight(), body.getBottom(),
+                Ht::burgun().brighter (0.4f), body.getRight(), body.getBottom(),
                 false);
             g.setGradientFill (activeFill);
             g.fillRoundedRectangle (body, (float) Ht::kBtnR);
@@ -247,12 +262,12 @@ public:
         }
         else if (isMouseOverButton)
         {
-            g.setColour (juce::Colour (Ht::kCyan).withAlpha (0.75f));
+            g.setColour (Ht::cyan().withAlpha (0.75f));
             g.drawRoundedRectangle (body, (float) Ht::kBtnR, 1.5f);
         }
         else
         {
-            g.setColour (juce::Colour (Ht::kPanelBorder));
+            g.setColour (Ht::panelBorder());
             g.drawRoundedRectangle (bounds, (float) Ht::kBtnR, 1.0f);
         }
     }
@@ -263,7 +278,7 @@ public:
         g.setFont (Ht::Fonts::ui (11.0f));
         g.setColour (button.getToggleState()
                          ? juce::Colours::white
-                         : juce::Colour (Ht::kTextLo));
+                         : Ht::textLo());
         // false = clip without "..." so no label ever shows as "Store..."
         g.drawText (button.getButtonText(), button.getLocalBounds(),
                     juce::Justification::centred, false);
@@ -286,7 +301,10 @@ public:
         const float trackW  = static_cast<float> (width);
         const auto  track   = Rectangle<float> (trackX, trackCY - trackH * 0.5f, trackW, trackH);
 
-        auto fillColor = findColour (Slider::rotarySliderFillColourId);
+        // slider.findColour(), not bare findColour() — see drawRotarySlider's
+        // comment above for why this matters (per-component override vs the
+        // LookAndFeel's shared default).
+        auto fillColor = slider.findColour (Slider::rotarySliderFillColourId);
 
         // Outer rim
         g.setColour (Colour (0xFF3C3060));
@@ -372,12 +390,12 @@ public:
         bool focused = box.hasKeyboardFocus (true);
 
         // Body
-        g.setColour (juce::Colour (Ht::kBgPrimary));
+        g.setColour (Ht::bgPrimary());
         g.fillRoundedRectangle (bounds, (float) Ht::kBtnR);
 
         // Border
-        g.setColour (focused ? juce::Colour (Ht::kCyan).withAlpha (0.65f)
-                             : juce::Colour (Ht::kPanelBorder));
+        g.setColour (focused ? Ht::cyan().withAlpha (0.65f)
+                             : Ht::panelBorder());
         g.drawRoundedRectangle (bounds.reduced (0.5f), (float) Ht::kBtnR, 1.0f);
 
         // Dropdown arrow
@@ -387,7 +405,7 @@ public:
         arrow.addTriangle (acx - 4.0f, acy - 2.0f,
                            acx + 4.0f, acy - 2.0f,
                            acx,        acy + 3.5f);
-        g.setColour (juce::Colour (Ht::kCyan).withAlpha (focused ? 0.85f : 0.55f));
+        g.setColour (Ht::cyan().withAlpha (focused ? 0.85f : 0.55f));
         g.fillPath (arrow);
     }
 
@@ -396,7 +414,7 @@ public:
         label.setBounds (6, 0, box.getWidth() - 22, box.getHeight());
         label.setFont (getComboBoxFont (box));
         label.setColour (juce::Label::textColourId,
-                         juce::Colour (Ht::kTextHi));
+                         Ht::textHi());
     }
 
     juce::Font getComboBoxFont (juce::ComboBox& /*box*/) override
@@ -434,9 +452,9 @@ public:
     void drawPopupMenuBackground (juce::Graphics& g, int width, int height) override
     {
         auto bounds = juce::Rectangle<float> (0.0f, 0.0f, (float) width, (float) height);
-        g.setColour (juce::Colour (Ht::kBgSecondary));
+        g.setColour (Ht::bgSecondary());
         g.fillRoundedRectangle (bounds, (float) Ht::kCardR);
-        g.setColour (juce::Colour (Ht::kPanelBorder));
+        g.setColour (Ht::panelBorder());
         g.drawRoundedRectangle (bounds.reduced (0.5f), (float) Ht::kCardR, 1.0f);
     }
 
@@ -452,19 +470,19 @@ public:
     {
         if (isSeparator)
         {
-            g.setColour (juce::Colour (Ht::kPanelBorder));
+            g.setColour (Ht::panelBorder());
             g.fillRect (area.withSizeKeepingCentre (area.getWidth() - 20, 1));
             return;
         }
 
         if (isHighlighted && isActive)
         {
-            g.setColour (juce::Colour (Ht::kPink).withAlpha (0.25f));
+            g.setColour (Ht::pink().withAlpha (0.25f));
             g.fillRoundedRectangle (area.reduced (4, 2).toFloat(), 4.0f);
         }
 
-        g.setColour (isActive ? juce::Colour (Ht::kTextHi)
-                              : juce::Colour (Ht::kTextMut));
+        g.setColour (isActive ? Ht::textHi()
+                              : Ht::textMut());
         g.setFont (Ht::Fonts::ui (12.0f));
         g.drawText (text, area.reduced (10, 0),
                     juce::Justification::centredLeft, true);
@@ -478,9 +496,9 @@ public:
                        juce::TextLayout& layout) override
     {
         auto bounds = alert.getLocalBounds().toFloat();
-        g.setColour (juce::Colour (Ht::kBgSecondary));
+        g.setColour (Ht::bgSecondary());
         g.fillRoundedRectangle (bounds, (float) Ht::kCardR);
-        g.setColour (juce::Colour (Ht::kPanelBorder));
+        g.setColour (Ht::panelBorder());
         g.drawRoundedRectangle (bounds.reduced (0.5f), (float) Ht::kCardR, 1.0f);
         layout.draw (g, textArea.toFloat());
     }

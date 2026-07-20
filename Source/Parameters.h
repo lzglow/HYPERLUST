@@ -45,6 +45,13 @@ namespace ParamIDs
     // visColor is not host-automatable; stored as a property on apvts.state (see PluginProcessor ctor).
     inline constexpr const char* visColorProp = "visColor";
 
+    // Page-2 VISUALS card selections — cosmetic (skin), not host-automatable,
+    // stored as int properties on apvts.state (see PluginProcessor ctor),
+    // same pattern as visColorProp above.
+    inline constexpr const char* visStyleProp        = "visStyleIdx";        // 0-4, default 0 (Classic)
+    inline constexpr const char* visSpectrumStyleProp = "visSpectrumStyleIdx"; // 0-3, default 0 (Full)
+    inline constexpr const char* visColorThemeProp   = "visColorThemeIdx";   // 0-3, default 0 (Dusk)
+
     // Analyzer
     inline const juce::ParameterID anEnabled {"anEnabled", 1};  // Boolean: true (host-aware auto-disable)
 

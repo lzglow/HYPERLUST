@@ -21,6 +21,18 @@ public:
     void parameterChanged(const juce::String& paramID, float newValue) override;
     void updateConditionalControls();
 
+    // Applies the currently-selected STYLE/SPECTRUM/COLOR combo values to
+    // Ht::currentPalette()/currentColorTheme()/currentSpectrumStyle(), refreshes
+    // the cached LookAndFeel colour table, and repaints. Called on construction
+    // (to restore a persisted skin) and from each VISUALS combo's onChange.
+    void applyVisualTheme();
+
+    // Re-applies the per-component colour overrides that JUCE's LookAndFeel
+    // colour cache doesn't cover (transpose/phase/gain/level/etc knob ring
+    // colours, limiter glow) — called once at construction and again from
+    // applyVisualTheme() whenever STYLE changes.
+    void refreshLedRingColours();
+
 private:
     HYPERLUSTAudioProcessor& audioProcessor;
     HyperlustLookAndFeel customLookAndFeel;

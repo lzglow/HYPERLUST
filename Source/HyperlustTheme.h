@@ -1,31 +1,20 @@
 #pragma once
 #include <JuceHeader.h>
+#include "Palette.h"
 
 // ============================================================================
 //  Ht  —  HYPERLUST design-token namespace
 //  Include this header anywhere you need colours, spacing, or card helpers.
 //  All free functions are inline to avoid multiple-definition errors.
+//
+//  Colours are theme-aware: every accessor below reads Ht::currentPalette()
+//  (see Palette.h) fresh on every call, so a runtime STYLE switch takes
+//  effect immediately without needing any cache invalidation here. Never
+//  cache these in a `static const` local — see Palette.h's note on why that
+//  silently defeats a runtime skin switch.
 // ============================================================================
 namespace Ht
 {
-    // ── Colour tokens ──────────────────────────────────────────────────────
-    static constexpr juce::uint32 kBgPrimary    = 0xFF0C021F;  // deep near-black violet
-    static constexpr juce::uint32 kBgSecondary  = 0xFF130A2C;  // dark purple panel bg
-    static constexpr juce::uint32 kPanelFill    = 0xFF17102E;  // module card fill
-    static constexpr juce::uint32 kPanelBorder  = 0xFF2E1A52;  // card border (inactive)
-    static constexpr juce::uint32 kHeaderFill   = 0xFF08011A;  // header strip
-    static constexpr juce::uint32 kSectionLine  = 0xFF3A1E60;  // divider accent
-
-    static constexpr juce::uint32 kPink    = 0xFFFF006E;  // primary: active / selected
-    static constexpr juce::uint32 kCyan    = 0xFF00E5FF;  // secondary: tone / spectrum
-    static constexpr juce::uint32 kPurple  = 0xFF7B2FBE;  // tertiary: depth / hover
-    static constexpr juce::uint32 kBurgun  = 0xFF4A0014;  // inactive fill tint
-    static constexpr juce::uint32 kOrange  = 0xFFFF4E1A;  // warm accent (rare)
-
-    static constexpr juce::uint32 kTextHi  = 0xFFFFFFFF;
-    static constexpr juce::uint32 kTextLo  = 0xFFAEAABB;
-    static constexpr juce::uint32 kTextMut = 0xFF5E5A72;
-
     // ── Spacing tokens ─────────────────────────────────────────────────────
     static constexpr int kCardR   = 10;  // card corner radius
     static constexpr int kBtnR    = 6;   // button corner radius
@@ -37,13 +26,21 @@ namespace Ht
     static constexpr float kGlowMid    = 0.26f;
     static constexpr float kGlowStrong = 0.55f;
 
-    // ── Inline colour helpers ───────────────────────────────────────────────
-    inline juce::Colour pink()        { return juce::Colour(kPink);    }
-    inline juce::Colour cyan()        { return juce::Colour(kCyan);    }
-    inline juce::Colour purple()      { return juce::Colour(kPurple);  }
-    inline juce::Colour panelFill()   { return juce::Colour(kPanelFill);  }
-    inline juce::Colour panelBorder() { return juce::Colour(kPanelBorder); }
-    inline juce::Colour bgPrimary()   { return juce::Colour(kBgPrimary);  }
+    // ── Theme-aware colour accessors ────────────────────────────────────────
+    inline juce::Colour bgPrimary()   { return juce::Colour (currentPalette().bgPrimary);   }
+    inline juce::Colour bgSecondary() { return juce::Colour (currentPalette().bgSecondary); }
+    inline juce::Colour panelFill()   { return juce::Colour (currentPalette().panelFill);   }
+    inline juce::Colour panelBorder() { return juce::Colour (currentPalette().panelBorder); }
+    inline juce::Colour headerFill()  { return juce::Colour (currentPalette().headerFill);  }
+    inline juce::Colour sectionLine() { return juce::Colour (currentPalette().sectionLine); }
+    inline juce::Colour pink()        { return juce::Colour (currentPalette().pink);        }
+    inline juce::Colour cyan()        { return juce::Colour (currentPalette().cyan);        }
+    inline juce::Colour purple()      { return juce::Colour (currentPalette().purple);      }
+    inline juce::Colour burgun()      { return juce::Colour (currentPalette().burgun);      }
+    inline juce::Colour orange()      { return juce::Colour (currentPalette().orange);      }
+    inline juce::Colour textHi()      { return juce::Colour (currentPalette().textHi);      }
+    inline juce::Colour textLo()      { return juce::Colour (currentPalette().textLo);      }
+    inline juce::Colour textMut()     { return juce::Colour (currentPalette().textMut);     }
 
     // ── Font manager ───────────────────────────────────────────────────────
     //  Typefaces are lazy-loaded on first use (static locals are thread-safe
@@ -126,37 +123,37 @@ namespace Ht
 
         // Body — subtle vertical gradient
         juce::ColourGradient fill (
-            juce::Colour (kPanelFill).brighter (0.04f), rf.getX(), rf.getY(),
-            juce::Colour (kBgSecondary),                rf.getX(), rf.getBottom(), false);
+            panelFill().brighter (0.04f), rf.getX(), rf.getY(),
+            bgSecondary(),                rf.getX(), rf.getBottom(), false);
         g.setGradientFill (fill);
         g.fillRoundedRectangle (rf, (float) kCardR);
 
         // Outer glow when accented
         if (accented)
         {
-            g.setColour (juce::Colour (kPink).withAlpha (0.10f));
+            g.setColour (pink().withAlpha (0.10f));
             g.drawRoundedRectangle (rf.expanded (2.5f), (float) kCardR + 2.0f, 5.0f);
         }
 
         // Border
-        g.setColour (accented ? juce::Colour (kPink).withAlpha (0.45f)
-                              : juce::Colour (kPanelBorder));
+        g.setColour (accented ? pink().withAlpha (0.45f)
+                              : panelBorder());
         g.drawRoundedRectangle (rf, (float) kCardR, 1.0f);
 
         // Title strip
         if (title.isNotEmpty())
         {
             auto tsR = rf.withHeight ((float) kCardTH);
-            g.setColour (juce::Colour (0x1AFF006E));   // very faint magenta wash
+            g.setColour (pink().withAlpha (0.10f));   // very faint accent wash
             g.fillRoundedRectangle (tsR, (float) kCardR);
 
             // Bottom edge of title strip
-            g.setColour (juce::Colour (kPink).withAlpha (0.18f));
+            g.setColour (pink().withAlpha (0.18f));
             g.drawLine (tsR.getX() + kCardR, tsR.getBottom(),
                         tsR.getRight() - kCardR, tsR.getBottom(), 1.0f);
 
             g.setFont (Fonts::header (9.5f));
-            g.setColour (juce::Colour (kPink).withAlpha (0.90f));
+            g.setColour (pink().withAlpha (0.90f));
             g.drawText (title,
                         bounds.withTrimmedLeft (kPad).withHeight (kCardTH),
                         juce::Justification::centredLeft, true);
@@ -184,13 +181,13 @@ namespace Ht
         for (int i = 5; i >= 1; --i)
         {
             float a = 0.04f + (6 - i) * 0.035f;
-            g.setColour (juce::Colour (kPink).withAlpha (a));
+            g.setColour (pink().withAlpha (a));
             g.drawText (text, area.expanded (i * 2, 0),
                         juce::Justification::centred, false);
         }
 
         // Crisp core
-        g.setColour (juce::Colour (kPink));
+        g.setColour (pink());
         g.drawText (text, area, juce::Justification::centred, false);
 
         // Fine inner highlight (makes it feel embossed / printed)
@@ -215,13 +212,13 @@ namespace Ht
         const float cx = static_cast<float> (totalWidth) * 0.5f;
 
         // Left rule
-        g.setColour (juce::Colour (kPink).withAlpha (0.18f));
+        g.setColour (pink().withAlpha (0.18f));
         g.drawLine (lx, cy, cx - tw * 0.5f - 4.0f, cy, 1.0f);
         // Right rule
         g.drawLine (cx + tw * 0.5f + 4.0f, cy, rx, cy, 1.0f);
 
         // Label
-        g.setColour (juce::Colour (kPink).withAlpha (0.70f));
+        g.setColour (pink().withAlpha (0.70f));
         g.drawText (text,
                     static_cast<int> (cx - tw * 0.5f), yPos,
                     static_cast<int> (tw), 20,

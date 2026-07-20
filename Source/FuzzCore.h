@@ -25,6 +25,7 @@ public:
     void reset()
     {
         preEmphasisMode1.reset();
+        midPushMode1.reset();
         preEmphasisMode2.reset();
         midScoopMode2.reset();
         lowBloomMode2.reset();
@@ -96,6 +97,9 @@ private:
         // Fuzz 1: high-shelf snarl at 2.4kHz — sharper and hotter than before
         preEmphasisMode1.setCoefficients(juce::IIRCoefficients::makeHighShelf(sampleRate, 2400.0, 0.5, 4.5f));
 
+        // Fuzz 1: mid push at 1kHz — reference demos describe Fuzz I as "mid focused"/"mid pushed"
+        midPushMode1.setCoefficients(juce::IIRCoefficients::makePeakFilter(sampleRate, 1000.0, 0.8, 2.5f));
+
         // Fuzz 2: low-shelf pre-emphasis — feeds bass hard into the clipper for bloom
         preEmphasisMode2.setCoefficients(juce::IIRCoefficients::makeLowShelf(sampleRate, 180.0, 0.707, 1.8f));
 
@@ -105,8 +109,9 @@ private:
         // Fuzz 2: post-saturation bass bloom (~220Hz low shelf)
         lowBloomMode2.setCoefficients(juce::IIRCoefficients::makeLowShelf(sampleRate, 220.0, 0.707, 1.5f));
 
-        // Fuzz III: Inter-stage EQ tilt (low-mid boost at 400Hz) — Muff-style
-        interStageMode3.setCoefficients(juce::IIRCoefficients::makePeakFilter(sampleRate, 400.0, 0.7, 2.0f));
+        // Fuzz III: mid scoop at 700Hz — stock Big Muff character (scooped, not boosted;
+        // the Deluxe's switchable +10dB mid boost is a deliberate deviation, not the default voice)
+        interStageMode3.setCoefficients(juce::IIRCoefficients::makePeakFilter(sampleRate, 700.0, 0.6, -3.5f));
 
         // Gain Boost: mid-push at 900Hz — preamp punch character
         midBoostGB.setCoefficients(juce::IIRCoefficients::makePeakFilter(sampleRate, 900.0, 1.2, 2.2f));
@@ -116,6 +121,7 @@ private:
     float processModeI(float input) noexcept
     {
         float sample = preEmphasisMode1.processSingleSampleRaw(input);
+        sample = midPushMode1.processSingleSampleRaw(sample);
         sample *= currentGain;
 
         // Hard asymmetric silicon clip — tighter positive knee, even harder negative
@@ -184,10 +190,11 @@ private:
     
     // Mode-specific filters
     juce::IIRFilter preEmphasisMode1;  // Fuzz 1: 2.4kHz high-shelf snarl
+    juce::IIRFilter midPushMode1;      // Fuzz 1: 1kHz mid push
     juce::IIRFilter preEmphasisMode2;  // Fuzz 2: 180Hz low-shelf (bass into clipper)
     juce::IIRFilter midScoopMode2;     // Fuzz 2: 650Hz deep mid cut
     juce::IIRFilter lowBloomMode2;     // Fuzz 2: 220Hz post-saturation bass bloom
-    juce::IIRFilter interStageMode3;   // Fuzz 3: 400Hz inter-stage boost (Muff-style)
+    juce::IIRFilter interStageMode3;   // Fuzz 3: 700Hz mid scoop (Muff-style)
     juce::IIRFilter midBoostGB;        // Gain Boost: 900Hz preamp punch
     juce::IIRFilter dcBlocker;         // All modes: 20Hz HPF
     

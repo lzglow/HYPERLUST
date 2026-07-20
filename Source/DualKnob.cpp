@@ -61,10 +61,13 @@ void DualKnob::paint (juce::Graphics& g)
     float bAngle  = slAngle (bassSl);
     float tAngle  = slAngle (trebleSl);
 
-    static const juce::Colour kCyan  (0xFF00E5FF);   // bass (outer) — tonal
-    static const juce::Colour kMagenta (0xFF00E5FF); // treble (inner) — tonal, same as bass per spec
-    static const juce::Colour kDark  (0xFF07060C);
-    static const juce::Colour kArcBg (0xFF0D0918);
+    // Not `static` — these must re-read the active theme on every paint, or a
+    // runtime STYLE switch would silently freeze at whichever palette was
+    // active on this component's first paint call.
+    const juce::Colour kCyan    = Ht::cyan();               // bass (outer) — tonal
+    const juce::Colour kMagenta = Ht::cyan();                // treble (inner) — tonal, same as bass per spec
+    const juce::Colour kDark    = Ht::panelFill().darker (0.7f);
+    const juce::Colour kArcBg   = Ht::bgPrimary().darker (0.3f);
 
     // ── Outer LED ring (bass) ─────────────────────────────────────────────────
     {
@@ -125,7 +128,7 @@ void DualKnob::paint (juce::Graphics& g)
     }
 
     // ── Label ─────────────────────────────────────────────────────────────────
-    g.setColour (juce::Colour (0xFFAEAABB));
+    g.setColour (Ht::textLo());
     g.setFont (Ht::Fonts::header (10.0f));
     g.drawText ("TONE", getLocalBounds().toFloat().removeFromTop (kLabelH),
                 juce::Justification::centred);
@@ -135,7 +138,7 @@ void DualKnob::paint (juce::Graphics& g)
     {
         return (v >= 0.0 ? "+" : "") + juce::String (static_cast<int> (std::round (v)));
     };
-    g.setColour (juce::Colour (0xFF7A7490));
+    g.setColour (Ht::textMut());
     g.setFont (Ht::Fonts::value (11.0f));
     g.drawText ("B:" + fmt (bassSl.getValue()) + "  T:" + fmt (trebleSl.getValue()),
                 getLocalBounds().toFloat().removeFromBottom (kValueH),

@@ -265,6 +265,16 @@ HYPERLUSTAudioProcessor::HYPERLUSTAudioProcessor()
                                 juce::Colour::fromRGB(255, 20, 147).toString(),
                                 nullptr);
 
+    // Page-2 VISUALS card selections (STYLE/SPECTRUM/COLOR) — same
+    // non-automatable, persisted-as-property pattern as visColorProp above.
+    // Defaults are 0 in every case, matching today's look/behavior exactly.
+    if (! apvts.state.hasProperty(ParamIDs::visStyleProp))
+        apvts.state.setProperty(ParamIDs::visStyleProp, 0, nullptr);
+    if (! apvts.state.hasProperty(ParamIDs::visSpectrumStyleProp))
+        apvts.state.setProperty(ParamIDs::visSpectrumStyleProp, 0, nullptr);
+    if (! apvts.state.hasProperty(ParamIDs::visColorThemeProp))
+        apvts.state.setProperty(ParamIDs::visColorThemeProp, 0, nullptr);
+
     // If the user has saved a "set as default" preset, apply it on instantiation.
     // No-op if absent or malformed; declared param defaults remain.
     presetManager.loadUserDefaultIfExists();

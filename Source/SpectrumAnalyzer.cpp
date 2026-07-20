@@ -1,6 +1,7 @@
 #include "SpectrumAnalyzer.h"
 #include "PluginProcessor.h"
 #include "Parameters.h"
+#include "HyperlustTheme.h"
 
 static constexpr int   kHoldTicks = 12;     // 500ms hold at 25 Hz
 static constexpr float kPeakDecay = 0.912f; // 20 dB/s at 25 Hz
@@ -166,7 +167,7 @@ void SpectrumAnalyzer::paint (juce::Graphics& g)
     auto bounds = getLocalBounds().toFloat();
 
     // ── Static dark background ────────────────────────────────────────────────
-    g.setColour (juce::Colour (0xFF07040F));
+    g.setColour (Ht::bgPrimary().darker (0.4f));
     g.fillAll();
     g.fillRoundedRectangle (bounds, 8.0f);
 
@@ -175,10 +176,10 @@ void SpectrumAnalyzer::paint (juce::Graphics& g)
 
     if (! anEnabled)
     {
-        g.setColour (juce::Colour (0xFF3E3A50));
+        g.setColour (Ht::textMut());
         g.setFont (juce::Font (juce::FontOptions (10.0f)));
         g.drawText ("SPECTRUM OFF", bounds, juce::Justification::centred);
-        g.setColour (juce::Colour (0xFF2E1A52));
+        g.setColour (Ht::panelBorder());
         g.drawRoundedRectangle (bounds.reduced (0.5f), 8.0f, 1.0f);
         return;
     }
@@ -191,9 +192,9 @@ void SpectrumAnalyzer::paint (juce::Graphics& g)
 
     if (visMode == 0)
     {
-        g.setColour (juce::Colour (0xFF100920));
+        g.setColour (Ht::bgPrimary());
         g.fillRoundedRectangle (bounds, 8.0f);
-        g.setColour (juce::Colour (0xFF2E1A52));
+        g.setColour (Ht::panelBorder());
         g.drawRoundedRectangle (bounds.reduced (0.5f), 8.0f, 1.0f);
         return;
     }
@@ -207,19 +208,28 @@ void SpectrumAnalyzer::paint (juce::Graphics& g)
     auto specArea = bounds.reduced (2.0f, 2.0f);
     specArea.removeFromBottom (14.0f);
 
-    drawGrid     (g, specArea);
-    drawSpectrum (g, specArea, intensity);
+    const int style = Ht::currentSpectrumStyle();
+    switch (style)
+    {
+        case 1: drawSpectrumMinimal  (g, specArea, intensity); break;
+        case 2: drawSpectrumPeakHold (g, specArea, intensity); break;
+        case 3: drawWaterfall        (g, specArea, intensity); break;
+        default:
+            drawGrid     (g, specArea);
+            drawSpectrum (g, specArea, intensity);
+            break;
+    }
 
-    // Border — magenta tint
-    g.setColour (juce::Colour (0xFFFF006E).withAlpha (0.18f));
+    // Border — accent tint
+    g.setColour (Ht::pink().withAlpha (0.18f));
     g.drawRoundedRectangle (bounds.reduced (0.5f), 8.0f, 1.0f);
     // Outer faint glow
-    g.setColour (juce::Colour (0xFFFF006E).withAlpha (0.06f));
+    g.setColour (Ht::pink().withAlpha (0.06f));
     g.drawRoundedRectangle (bounds.expanded (1.5f), 9.5f, 3.0f);
 }
 
 // =============================================================================
-// drawSpectrum — 60 frequency bars, pink→cyan gradient
+// drawSpectrum — Full mode: 60 frequency bars + grid + peak-hold dots
 // =============================================================================
 
 void SpectrumAnalyzer::drawSpectrum (juce::Graphics& g,
@@ -233,8 +243,9 @@ void SpectrumAnalyzer::drawSpectrum (juce::Graphics& g,
     const float barSlot = aW / static_cast<float> (kNumBars);
     const float barW    = std::max (1.0f, barSlot - 1.5f);
 
-    static const juce::Colour kMagenta (0xFFFF006E);
-    static const juce::Colour kCyan    (0xFF00E5FF);
+    const auto& ct = Ht::currentColorTheme();
+    const juce::Colour base (ct.specBase);
+    const juce::Colour tip  (ct.specTip);
 
     for (int b = 0; b < kNumBars; ++b)
     {
@@ -244,9 +255,9 @@ void SpectrumAnalyzer::drawSpectrum (juce::Graphics& g,
         const float barH = level * aH;
         const float xPos = aX + static_cast<float> (b) * barSlot;
 
-        // Gradient: magenta at base → cyan at tip
+        // Gradient: base colour at the bar's base → tip colour at the bar's tip
         float t = (float) b / (float) (kNumBars - 1);
-        juce::Colour tipCol  = kMagenta.interpolatedWith (kCyan, t).withAlpha (intensity * 0.92f);
+        juce::Colour tipCol  = base.interpolatedWith (tip, t).withAlpha (intensity * 0.92f);
         juce::Colour baseCol = tipCol.withAlpha (intensity * 0.07f);
 
         juce::ColourGradient grad (tipCol,  0.0f, aBottom - barH,
@@ -262,6 +273,128 @@ void SpectrumAnalyzer::drawSpectrum (juce::Graphics& g,
             g.fillRoundedRectangle (xPos, py, barW, 2.0f, 1.0f);
         }
     }
+}
+
+// =============================================================================
+// drawSpectrumMinimal — sparser bar density, no grid, no peak-hold dots.
+// (Distinct from Page 1's MINIMAL button, which throttles refresh rate —
+// this is a visual-density mode, not a performance one.)
+// =============================================================================
+
+void SpectrumAnalyzer::drawSpectrumMinimal (juce::Graphics& g,
+                                             juce::Rectangle<float> area,
+                                             float intensity)
+{
+    const float aX      = area.getX();
+    const float aW      = area.getWidth();
+    const float aH      = area.getHeight();
+    const float aBottom = area.getBottom();
+    const float barSlot = (aW / static_cast<float> (kNumBars)) * 2.0f; // half density
+    const float barW    = std::max (1.5f, barSlot - 3.0f);
+
+    const auto& ct = Ht::currentColorTheme();
+    const juce::Colour base (ct.specBase);
+    const juce::Colour tip  (ct.specTip);
+
+    for (int b = 0; b < kNumBars; b += 2)
+    {
+        const float level = barLevels[b];
+        if (level < 0.005f) continue;
+
+        const float barH = level * aH;
+        const float xPos = aX + static_cast<float> (b) * (aW / static_cast<float> (kNumBars));
+
+        float t = (float) b / (float) (kNumBars - 1);
+        juce::Colour col = base.interpolatedWith (tip, t).withAlpha (intensity * 0.75f);
+
+        g.setColour (col);
+        g.fillRoundedRectangle (xPos, aBottom - barH, barW, barH, 1.5f);
+    }
+}
+
+// =============================================================================
+// drawSpectrumPeakHold — bars dimmed to a faint floor, only each bar's slow-
+// decay peak indicator is bright — emphasizes transients over sustained level.
+// =============================================================================
+
+void SpectrumAnalyzer::drawSpectrumPeakHold (juce::Graphics& g,
+                                              juce::Rectangle<float> area,
+                                              float intensity)
+{
+    const float aX      = area.getX();
+    const float aW      = area.getWidth();
+    const float aH      = area.getHeight();
+    const float aBottom = area.getBottom();
+    const float barSlot = aW / static_cast<float> (kNumBars);
+    const float barW    = std::max (1.0f, barSlot - 1.5f);
+
+    const auto& ct = Ht::currentColorTheme();
+    const juce::Colour base (ct.specBase);
+    const juce::Colour tip  (ct.specTip);
+
+    for (int b = 0; b < kNumBars; ++b)
+    {
+        const float xPos = aX + static_cast<float> (b) * barSlot;
+        float t = (float) b / (float) (kNumBars - 1);
+        juce::Colour col = base.interpolatedWith (tip, t);
+
+        // Faint floor bar — just enough to show where the bar "lives"
+        const float level = barLevels[b];
+        if (level >= 0.005f)
+        {
+            const float barH = level * aH;
+            g.setColour (col.withAlpha (intensity * 0.12f));
+            g.fillRoundedRectangle (xPos, aBottom - barH, barW, barH, 1.0f);
+        }
+
+        // Bright peak tick — the star of this mode
+        if (peakLevels[b] > 0.02f)
+        {
+            const float py = aBottom - peakLevels[b] * aH;
+            g.setColour (col.brighter (0.3f).withAlpha (intensity * 0.95f));
+            g.fillRoundedRectangle (xPos, py, barW, 3.0f, 1.5f);
+        }
+    }
+}
+
+// =============================================================================
+// drawWaterfall — scrolling 2D spectrogram history.
+// =============================================================================
+
+void SpectrumAnalyzer::drawWaterfall (juce::Graphics& g,
+                                       juce::Rectangle<float> area,
+                                       float intensity)
+{
+    const int w = juce::jmax (1, (int) area.getWidth());
+    const int h = juce::jmax (1, (int) area.getHeight());
+
+    if (! waterfallImg.isValid() || waterfallImg.getWidth() != w || waterfallImg.getHeight() != h)
+        waterfallImg = juce::Image (juce::Image::ARGB, w, h, true);
+
+    // Scroll existing history up by one row in place, discarding the top row.
+    // moveImageSection() shifts pixels within the same backing image — no new
+    // Image allocation or full-frame blit needed every paint call.
+    if (h > 1)
+        waterfallImg.moveImageSection (0, 0, 0, 1, w, h - 1);
+
+    // Draw the newest frame's bar levels into the bottom row, colour-mapped
+    // through the active COLOR theme.
+    const auto& ct = Ht::currentColorTheme();
+    const juce::Colour base (ct.specBase);
+    const juce::Colour tip  (ct.specTip);
+    const float barSlot = (float) w / (float) kNumBars;
+
+    juce::Graphics rowG (waterfallImg);
+    for (int b = 0; b < kNumBars; ++b)
+    {
+        const float level = juce::jlimit (0.0f, 1.0f, barLevels[b]);
+        juce::Colour col = base.interpolatedWith (tip, (float) b / (float) (kNumBars - 1))
+                               .withAlpha (juce::jmax (0.05f, level) * intensity);
+        rowG.setColour (col);
+        rowG.fillRect (juce::Rectangle<float> ((float) b * barSlot, (float) (h - 1), barSlot + 1.0f, 1.0f));
+    }
+
+    g.drawImageAt (waterfallImg, (int) area.getX(), (int) area.getY());
 }
 
 // =============================================================================
@@ -283,10 +416,10 @@ void SpectrumAnalyzer::drawGrid (juce::Graphics& g, juce::Rectangle<float> area)
         float xNorm = (std::log10 (kFreqs[i]) - logMin) / (logMax - logMin);
         float x     = area.getX() + xNorm * area.getWidth();
 
-        g.setColour (juce::Colour (0xFF2E1A52));
+        g.setColour (Ht::panelBorder());
         g.drawVerticalLine (static_cast<int> (x), area.getY(), area.getBottom());
 
-        g.setColour (juce::Colour (0xFF7A7490));
+        g.setColour (Ht::textMut());
         g.drawText (kLabels[i],
                     juce::Rectangle<float> (x - 14.0f, area.getBottom() + 1.0f, 28.0f, 13.0f),
                     juce::Justification::centred);

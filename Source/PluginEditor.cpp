@@ -81,7 +81,6 @@ HYPERLUSTAudioProcessorEditor::HYPERLUSTAudioProcessorEditor(HYPERLUSTAudioProce
     setupCombo(octPlaceCombo,octPlaceLabel,"PLACEMENT", {"Serial", "Parallel"});
     setupHorizontalSlider(octMixSlider, octMixLabel, "OCT MIX");
     setupRotarySlider(transposeSlider, transposeLabel, "TRANSPOSE");
-    transposeSlider.setColour(juce::Slider::rotarySliderFillColourId, juce::Colour(Ht::kCyan));
 
     // -------------------------------------------------------------------------
     // Row 4 — Phase tools
@@ -89,7 +88,6 @@ HYPERLUSTAudioProcessorEditor::HYPERLUSTAudioProcessorEditor(HYPERLUSTAudioProce
     setupButton(phaseButton,  "PHASE");
     setupButton(invertButton, "INVERT");
     setupRotarySlider(phaseDelaySlider, phaseDelayLabel, "PHASE\xc2\xb0");  // continuous 0–360° dial
-    phaseDelaySlider.setColour(juce::Slider::rotarySliderFillColourId, juce::Colour(Ht::kPurple));
 
     // -------------------------------------------------------------------------
     // Row 5 — Quality & mix
@@ -156,24 +154,64 @@ HYPERLUSTAudioProcessorEditor::HYPERLUSTAudioProcessorEditor(HYPERLUSTAudioProce
     setupHorizontalSlider(visIntensitySlider, visIntensityLabel, "INTENSITY");
     setupButton(visMinimalButton, "MINIMAL");
 
-    // VISUALS card cosmetic controls (page 2 only — no APVTS parameter attachment)
+    // VISUALS card — full skin engine. STYLE re-skins the whole plugin chrome,
+    // SPECTRUM switches the analyzer's render mode, COLOR themes the spectrum
+    // gradient + underglow. All three are cosmetic (not host-automatable) but
+    // persist via apvts.state properties — see visStyleProp & friends.
     setupCombo(visStyleCombo,         visStyleLabel,        "STYLE",
-               {"Brit and Clean", "Cyber Neon", "Dark Minimal", "Synthwave", "Vapor"});
+               {"Classic", "Cyber Neon", "Dark Minimal", "Synthwave", "Vapor"});
     setupCombo(visSpectrumStyleCombo, visSpectrumStyleLabel, "SPECTRUM",
                {"Full", "Minimal", "Peak Hold", "Waterfall"});
     setupCombo(visColorThemeCombo,    visColorThemeLabel,    "COLOR",
-               {"Doste", "Sunset", "Ice", "Acid"});
+               {"Dusk", "Sunset", "Ice", "Acid"});
     // COLOR label for the gradient swatch row — reuse visColorLabel as a static label
     visColorLabel.setText ("COLOR", juce::dontSendNotification);
     visColorLabel.setJustificationType (juce::Justification::centred);
     addAndMakeVisible (visColorLabel);
+
+    // Restore persisted selections, then wire onChange to persist + re-theme live.
+    {
+        auto& state = audioProcessor.apvts.state;
+        // Clamp: an out-of-range persisted index (hand-edited or cross-version
+        // preset) would make setSelectedItemIndex() below resolve to no item,
+        // and getSelectedItemIndex() then returns -1 forever — comparing an
+        // unclamped out-of-range value against that -1 would never match,
+        // re-triggering applyVisualTheme() every tick indefinitely.
+        const int styleIdx    = juce::jlimit (0, 4, (int) state.getProperty (ParamIDs::visStyleProp, 0));
+        const int spectrumIdx = juce::jlimit (0, 3, (int) state.getProperty (ParamIDs::visSpectrumStyleProp, 0));
+        const int colorIdx    = juce::jlimit (0, 3, (int) state.getProperty (ParamIDs::visColorThemeProp, 0));
+
+        visStyleCombo        .setSelectedItemIndex (styleIdx,    juce::dontSendNotification);
+        visSpectrumStyleCombo.setSelectedItemIndex (spectrumIdx, juce::dontSendNotification);
+        visColorThemeCombo   .setSelectedItemIndex (colorIdx,    juce::dontSendNotification);
+        applyVisualTheme();
+
+        visStyleCombo.onChange = [this]()
+        {
+            audioProcessor.apvts.state.setProperty (ParamIDs::visStyleProp,
+                visStyleCombo.getSelectedItemIndex(), nullptr);
+            applyVisualTheme();
+        };
+        visSpectrumStyleCombo.onChange = [this]()
+        {
+            audioProcessor.apvts.state.setProperty (ParamIDs::visSpectrumStyleProp,
+                visSpectrumStyleCombo.getSelectedItemIndex(), nullptr);
+            applyVisualTheme();
+        };
+        visColorThemeCombo.onChange = [this]()
+        {
+            audioProcessor.apvts.state.setProperty (ParamIDs::visColorThemeProp,
+                visColorThemeCombo.getSelectedItemIndex(), nullptr);
+            applyVisualTheme();
+        };
+    }
 
     // 4× oversampling CPU warning label
     oversampleWarningLabel.setText (juce::CharPointer_UTF8 ("\xe2\x9a\xa0 4\xc3\x97 is CPU-intensive. Use 1\xc3\x97 above 96 kHz."),
                                     juce::dontSendNotification);
     oversampleWarningLabel.setFont (juce::Font (juce::FontOptions (9.5f)));
     oversampleWarningLabel.setColour (juce::Label::textColourId,
-                                      juce::Colour (Ht::kOrange).withAlpha (0.85f));
+                                      Ht::orange().withAlpha (0.85f));
     oversampleWarningLabel.setJustificationType (juce::Justification::centredLeft);
     addAndMakeVisible (oversampleWarningLabel);
     oversampleWarningLabel.setVisible (false);
@@ -253,20 +291,12 @@ HYPERLUSTAudioProcessorEditor::HYPERLUSTAudioProcessorEditor(HYPERLUSTAudioProce
     // -------------------------------------------------------------------------
     // LED ring color coding (spec §3 color table)
     // -------------------------------------------------------------------------
-    // Cyan ring: GAIN, IN GAIN (tonal shaping)
-    for (auto* s : { &gainSlider, &inputGainSlider })
-        s->setColour(juce::Slider::rotarySliderFillColourId, juce::Colour(Ht::kCyan));
-    // Pink ring: LEVEL, MID GAIN, MID FREQ, OCT MIX (creative/expressive)
-    for (auto* s : { &levelSlider, &midGainSlider, &midFreqSlider, &octMixSlider })
-        s->setColour(juce::Slider::rotarySliderFillColourId, juce::Colour(Ht::kPink));
-    // Cyan ring: horizontal sliders (Width uses cyan per spec; WET/DRY uses pink)
-    widthSlider .setColour(juce::Slider::rotarySliderFillColourId, juce::Colour(Ht::kCyan));
-    widthSlider .setColour(juce::Slider::trackColourId,            juce::Colour(Ht::kCyan));
-    wetDrySlider.setColour(juce::Slider::trackColourId,            juce::Colour(Ht::kPink));
-    wetDrySlider.setColour(juce::Slider::rotarySliderFillColourId, juce::Colour(Ht::kPink));
-
-    // Safety Limiter glows orange when ON (spec §3 colour table)
-    limiterButton.setColour(HyperlustLookAndFeel::kActiveGlowColourId, juce::Colour(Ht::kOrange));
+    // These are per-component colour overrides, which JUCE's LookAndFeel
+    // caching does not touch — refreshLedRingColours() re-applies them, and
+    // must be called again from applyVisualTheme() whenever STYLE changes,
+    // or these specific controls would stay frozen on whatever palette was
+    // active at construction.
+    refreshLedRingColours();
 
     // -------------------------------------------------------------------------
     // APVTS attachments
@@ -337,7 +367,10 @@ HYPERLUSTAudioProcessorEditor::HYPERLUSTAudioProcessorEditor(HYPERLUSTAudioProce
     setOpaque(true);  // editor fully covers all its pixels — no transparency needed
     setResizeLimits(700, 580, 1200, 960);
     setResizable(true, false);
-    setSize(800, 680);
+    // Height reference is 740 (was 680) to give Page 2's card grid room for
+    // larger knobs; Page 1's layout uses the same 740 reference so its yS
+    // stays exactly 1.0 at default size — pixel-identical to before.
+    setSize(800, 760);
 
     startTimer(33); // ~30 fps: drives underglow animation and background repaint
 }
@@ -365,7 +398,7 @@ void HYPERLUSTAudioProcessorEditor::paint(juce::Graphics& g)
 
     const float W = static_cast<float> (getWidth());
     const float H = static_cast<float> (getHeight());
-    const float yS = H / 680.0f;
+    const float yS = H / 760.0f;
     const float xS = W / 800.0f;
 
     // ── Animated background ───────────────────────────────────────────────────
@@ -378,7 +411,7 @@ void HYPERLUSTAudioProcessorEditor::paint(juce::Graphics& g)
         float  s1  = (std::sin (p1) + 1.0f) * 0.5f;
         float  s2  = (std::sin (p2) + 1.0f) * 0.5f;
 
-        g.setColour (juce::Colour (Ht::kBgPrimary));
+        g.setColour (Ht::bgPrimary());
         g.fillAll();
 
         juce::Colour tl = juce::Colour (0xFF3A0052)
@@ -398,24 +431,24 @@ void HYPERLUSTAudioProcessorEditor::paint(juce::Graphics& g)
         auto hdr = getLocalBounds().removeFromTop (32).toFloat();
         juce::ColourGradient hdrFill (
             juce::Colour (0xFF0A0118), 0.0f, 0.0f,
-            juce::Colour (Ht::kBgPrimary), 0.0f, hdr.getBottom(), false);
+            Ht::bgPrimary(), 0.0f, hdr.getBottom(), false);
         g.setGradientFill (hdrFill);
         g.fillRect (hdr);
 
         // Thin separator line below header
-        g.setColour (juce::Colour (Ht::kPink).withAlpha (0.20f));
+        g.setColour (Ht::pink().withAlpha (0.20f));
         g.drawHorizontalLine (32, 0.0f, W);
     }
 
     // ── Preset-bar separator line (y=62) ────────────────────────────────────
-    g.setColour (juce::Colour (Ht::kPanelBorder));
+    g.setColour (Ht::panelBorder());
     g.drawHorizontalLine (62, 0.0f, W);
 
     // ── Outer border glow ────────────────────────────────────────────────────
     {
-        g.setColour (juce::Colour (Ht::kPink).withAlpha (0.18f));
+        g.setColour (Ht::pink().withAlpha (0.18f));
         g.drawRect (getLocalBounds().toFloat().reduced (1.0f), 1.5f);
-        g.setColour (juce::Colour (Ht::kPurple).withAlpha (0.10f));
+        g.setColour (Ht::purple().withAlpha (0.10f));
         g.drawRect (getLocalBounds().toFloat().reduced (0.0f), 1.0f);
     }
 
@@ -427,7 +460,7 @@ void HYPERLUSTAudioProcessorEditor::paint(juce::Graphics& g)
         const juce::String sub = (currentPage == 0) ? "◄ CORE CONTROLS ►"
                                                      : "◄ ADVANCED FEATURES ►";
         g.setFont (juce::Font (juce::FontOptions (9.0f)));
-        g.setColour (juce::Colour (Ht::kPink).withAlpha (0.50f));
+        g.setColour (Ht::pink().withAlpha (0.50f));
         g.drawText (sub, 0, 21, getWidth(), 10, juce::Justification::centred, false);
     }
 
@@ -452,29 +485,30 @@ void HYPERLUSTAudioProcessorEditor::paint(juce::Graphics& g)
         const int rX = iX(394), rW = iW(386);
 
         // Left column: MID EQ | ROUTING | NOISE GATE (simplified)
-        Ht::drawCard (g, {lX, iY(72),  lW, iH(120)}, "MID EQ");
-        Ht::drawCard (g, {lX, iY(200), lW, iH(140)}, "ROUTING");
-        Ht::drawCard (g, {lX, iY(348), lW, iH(100)}, "NOISE GATE");
+        Ht::drawCard (g, {lX, iY(72),  lW, iH(150)}, "MID EQ");
+        Ht::drawCard (g, {lX, iY(230), lW, iH(140)}, "ROUTING");
+        Ht::drawCard (g, {lX, iY(378), lW, iH(130)}, "NOISE GATE");
 
         // Right column: OCTAVE+TRANSPOSE | PHASE+DIAL | SPECTRAL GATE | VISUALS
         Ht::drawCard (g, {rX, iY(72),  rW, iH(160)}, "OCTAVE");
-        Ht::drawCard (g, {rX, iY(240), rW, iH(120)}, "PHASE");
-        Ht::drawCard (g, {rX, iY(368), rW, iH(140)}, "SPECTRAL GATE");
-        Ht::drawCard (g, {rX, iY(516), rW, iH(104)}, "VISUALS");
+        Ht::drawCard (g, {rX, iY(240), rW, iH(140)}, "PHASE");
+        Ht::drawCard (g, {rX, iY(388), rW, iH(140)}, "SPECTRAL GATE");
+        Ht::drawCard (g, {rX, iY(536), rW, iH(140)}, "VISUALS");
 
         // VISUALS color swatch — gradient bar in the COLOR column, row 1
+        // Live preview of the currently-selected COLOR theme (spectrum gradient).
         {
             const int kP2  = iX (Ht::kPad);
             const int colW = iW (180);
             const int gap  = iW (12);
             const int swX  = rX + kP2 + colW + gap;
-            const int swY  = iY (516) + iY (Ht::kCardTH) + kP2 + iH (16) + iY (2);
+            const int swY  = iY (536) + iY (Ht::kCardTH) + kP2 + iH (16) + iY (2);
             const int swW  = colW;
             const int swH  = iH (26);
+            const auto& ct = Ht::currentColorTheme();
             juce::ColourGradient swatch (
-                juce::Colour (Ht::kPink),   (float) swX,        (float) swY,
-                juce::Colour (Ht::kCyan),   (float)(swX + swW), (float) swY, false);
-            swatch.addColour (0.5, juce::Colour (Ht::kPurple));
+                juce::Colour (ct.specBase), (float) swX,        (float) swY,
+                juce::Colour (ct.specTip),  (float)(swX + swW), (float) swY, false);
             g.setGradientFill (swatch);
             g.fillRoundedRectangle ((float) swX, (float) swY, (float) swW, (float) swH, 4.0f);
             g.setColour (juce::Colours::white.withAlpha (0.18f));
@@ -495,7 +529,7 @@ void HYPERLUSTAudioProcessorEditor::paint(juce::Graphics& g)
 
         // Centre pink bloom
         juce::ColourGradient pinkBloom (
-            juce::Colour (Ht::kPink).withAlpha (intensity * 0.70f), W * 0.5f, glowBot,
+            Ht::pink().withAlpha (intensity * 0.70f), W * 0.5f, glowBot,
             juce::Colours::transparentBlack,                         W * 0.5f, glowTop,
             false);
         g.setGradientFill (pinkBloom);
@@ -503,7 +537,7 @@ void HYPERLUSTAudioProcessorEditor::paint(juce::Graphics& g)
 
         // Left orange wing
         juce::ColourGradient leftWing (
-            juce::Colour (Ht::kOrange).withAlpha (intensity * 0.50f), 0.0f, glowBot,
+            Ht::orange().withAlpha (intensity * 0.50f), 0.0f, glowBot,
             juce::Colours::transparentBlack,                           W * 0.50f, glowTop,
             false);
         g.setGradientFill (leftWing);
@@ -511,14 +545,14 @@ void HYPERLUSTAudioProcessorEditor::paint(juce::Graphics& g)
 
         // Right orange wing (symmetric)
         juce::ColourGradient rightWing (
-            juce::Colour (Ht::kOrange).withAlpha (intensity * 0.50f), W, glowBot,
+            Ht::orange().withAlpha (intensity * 0.50f), W, glowBot,
             juce::Colours::transparentBlack,                           W * 0.50f, glowTop,
             false);
         g.setGradientFill (rightWing);
         g.fillRect (W * 0.45f, glowTop, W * 0.55f, glowBot - glowTop);
 
         // Thin bright scan line at the top edge of the glow strip
-        g.setColour (juce::Colour (Ht::kPink).withAlpha (intensity * 0.55f));
+        g.setColour (Ht::pink().withAlpha (intensity * 0.55f));
         g.drawHorizontalLine (static_cast<int> (glowTop), 0.0f, W);
     }
 }
@@ -574,6 +608,39 @@ void HYPERLUSTAudioProcessorEditor::parameterChanged (const juce::String&, float
         if (safeThis != nullptr)
             safeThis->updateConditionalControls();
     });
+}
+
+void HYPERLUSTAudioProcessorEditor::applyVisualTheme()
+{
+    Ht::setPaletteIndex    (visStyleCombo.getSelectedItemIndex());
+    Ht::setColorThemeIndex (visColorThemeCombo.getSelectedItemIndex());
+    Ht::currentSpectrumStyle() = juce::jlimit (0, 3, visSpectrumStyleCombo.getSelectedItemIndex());
+
+    customLookAndFeel.refreshColours();
+    refreshLedRingColours();
+    repaint();
+}
+
+void HYPERLUSTAudioProcessorEditor::refreshLedRingColours()
+{
+    // Cyan ring: GAIN, IN GAIN (tonal shaping)
+    for (auto* s : { &gainSlider, &inputGainSlider })
+        s->setColour(juce::Slider::rotarySliderFillColourId, Ht::cyan());
+    // Pink ring: LEVEL, MID GAIN, MID FREQ, OCT MIX (creative/expressive)
+    for (auto* s : { &levelSlider, &midGainSlider, &midFreqSlider, &octMixSlider })
+        s->setColour(juce::Slider::rotarySliderFillColourId, Ht::pink());
+    // Cyan ring: horizontal sliders (Width uses cyan per spec; WET/DRY uses pink)
+    widthSlider .setColour(juce::Slider::rotarySliderFillColourId, Ht::cyan());
+    widthSlider .setColour(juce::Slider::trackColourId,            Ht::cyan());
+    wetDrySlider.setColour(juce::Slider::trackColourId,            Ht::pink());
+    wetDrySlider.setColour(juce::Slider::rotarySliderFillColourId, Ht::pink());
+
+    // Safety Limiter glows orange when ON (spec §3 colour table)
+    limiterButton.setColour(HyperlustLookAndFeel::kActiveGlowColourId, Ht::orange());
+
+    // Page-2 knobs with their own explicit ring colour (spec §3)
+    transposeSlider .setColour(juce::Slider::rotarySliderFillColourId, Ht::cyan());
+    phaseDelaySlider.setColour(juce::Slider::rotarySliderFillColourId, Ht::purple());
 }
 
 void HYPERLUSTAudioProcessorEditor::updateConditionalControls()
@@ -650,6 +717,34 @@ void HYPERLUSTAudioProcessorEditor::setPage(int page)
 
 void HYPERLUSTAudioProcessorEditor::timerCallback()
 {
+    // ── Resync VISUALS combos after preset load ─────────────────────────────
+    // The 3 VISUALS combos aren't bound via ComboBoxAttachment (they're
+    // cosmetic properties, not host parameters), so PresetManager's
+    // apvts.replaceState() doesn't automatically update them or re-theme.
+    // Cheap int-compare each tick catches that case and any other out-of-band
+    // state replacement (undo, session reload) uniformly.
+    {
+        auto& state = audioProcessor.apvts.state;
+        // Clamp: an out-of-range persisted index (hand-edited or cross-version
+        // preset) would make setSelectedItemIndex() below resolve to no item,
+        // and getSelectedItemIndex() then returns -1 forever — comparing an
+        // unclamped out-of-range value against that -1 would never match,
+        // re-triggering applyVisualTheme() every tick indefinitely.
+        const int styleIdx    = juce::jlimit (0, 4, (int) state.getProperty (ParamIDs::visStyleProp, 0));
+        const int spectrumIdx = juce::jlimit (0, 3, (int) state.getProperty (ParamIDs::visSpectrumStyleProp, 0));
+        const int colorIdx    = juce::jlimit (0, 3, (int) state.getProperty (ParamIDs::visColorThemeProp, 0));
+
+        if (styleIdx    != visStyleCombo.getSelectedItemIndex()
+         || spectrumIdx != visSpectrumStyleCombo.getSelectedItemIndex()
+         || colorIdx    != visColorThemeCombo.getSelectedItemIndex())
+        {
+            visStyleCombo        .setSelectedItemIndex (styleIdx,    juce::dontSendNotification);
+            visSpectrumStyleCombo.setSelectedItemIndex (spectrumIdx, juce::dontSendNotification);
+            visColorThemeCombo   .setSelectedItemIndex (colorIdx,    juce::dontSendNotification);
+            applyVisualTheme();
+        }
+    }
+
     // ── Page transition fade ──────────────────────────────────────────────────
     if (pageTransitionAlpha > 0.0f)
     {
@@ -714,7 +809,7 @@ void HYPERLUSTAudioProcessorEditor::layoutPage1()
 {
     const int mg = 20;
     const int iW = getWidth() - 2 * mg;
-    const float yS = (float)getHeight() / 680.0f;
+    const float yS = (float)getHeight() / 760.0f;
     const float xS = (float)getWidth()  / 800.0f;
 
     // ── DRIVE (header y~98, combo y~145) ──────────────────────────────────────
@@ -824,7 +919,7 @@ void HYPERLUSTAudioProcessorEditor::layoutPage1()
 
 void HYPERLUSTAudioProcessorEditor::layoutPage2()
 {
-    const float yS = static_cast<float> (getHeight()) / 680.0f;
+    const float yS = static_cast<float> (getHeight()) / 760.0f;
     const float xS = static_cast<float> (getWidth())  / 800.0f;
     const float ks = std::min (xS, yS);
 
@@ -840,7 +935,7 @@ void HYPERLUSTAudioProcessorEditor::layoutPage2()
 
     // ── Hide page-1-only controls ────────────────────────────────────────────
     moreButton.setVisible (false);
-    backButton.setBounds (iX (692), iY (647), iW (88), iH (24));
+    backButton.setBounds (iX (692), iY (717), iW (88), iH (24));
     backButton.setVisible (true);
     gainSlider.setVisible (false);        gainLabel.setVisible (false);
     levelSlider.setVisible (false);       levelLabel.setVisible (false);
@@ -859,9 +954,9 @@ void HYPERLUSTAudioProcessorEditor::layoutPage2()
 
     // ── LEFT COLUMN: MID EQ | ROUTING | NOISE GATE ──────────────────────────
 
-    // MID EQ card (lX, y=72, h=120)
+    // MID EQ card (lX, y=72, h=150)
     {
-        const int kSz    = static_cast<int> (60.0f * ks);
+        const int kSz    = static_cast<int> (85.0f * ks);
         const int cardTop = iY (72);
         const int kY     = cardTop + tH + iY (16) + kP;
         int x = lX + kP + iW (20);
@@ -869,9 +964,9 @@ void HYPERLUSTAudioProcessorEditor::layoutPage2()
         midFreqSlider.setBounds (x, kY, kSz, kSz);  midFreqSlider.setVisible (true);  midFreqLabel.setVisible (true);
     }
 
-    // ROUTING card (lX, y=200, h=140) — OVERSAMPLE | INPUT | LIMITER | MONO
+    // ROUTING card (lX, y=230, h=140) — OVERSAMPLE | INPUT | LIMITER | MONO
     {
-        const int cardTop = iY (200);
+        const int cardTop = iY (230);
         const int r1Y = cardTop + tH + kP;
         const int r2Y = r1Y + iY (28) + iY (18);
         int x = lX + kP;
@@ -887,12 +982,12 @@ void HYPERLUSTAudioProcessorEditor::layoutPage2()
         wetDrySlider.setBounds (x, r2Y, iW (140), iH (22));  wetDrySlider.setVisible (true);  wetDryLabel.setVisible (true);
     }
 
-    // NOISE GATE card (lX, y=348, h=100) — simplified: GATE enable toggle + THRESH knob
+    // NOISE GATE card (lX, y=378, h=130) — simplified: GATE enable toggle + THRESH knob
     // Advanced params (reduction, attack, hold, release, hyst, sidechain) remain in APVTS
     // for preset compatibility but are not shown — sensible spec defaults handle them.
     {
-        const int cardTop = iY (348);
-        const int kSz     = static_cast<int> (56.0f * ks);
+        const int cardTop = iY (378);
+        const int kSz     = static_cast<int> (78.0f * ks);
         const int kY      = cardTop + tH + iY (10) + kP;
         const int bH      = iH (26);
         const int enW     = iW (52);
@@ -924,7 +1019,7 @@ void HYPERLUSTAudioProcessorEditor::layoutPage2()
         const int cH  = iH (26);
         const int cY  = cardTop + tH + kP;
         const int sY  = cY + cH + iY (16);   // oct mix slider (conditional)
-        const int tSz = static_cast<int> (58.0f * ks);  // TRANSPOSE knob size
+        const int tSz = static_cast<int> (95.0f * ks);  // TRANSPOSE knob size
         const int tY  = cardTop + tH + kP + iY (8);     // knob y — vertically centered in card
         int x = rX + kP;
         octaveCombo  .setBounds (x, cY, iW (82), cH);  octaveCombo  .setVisible (true);  octaveLabel  .setVisible (true);  x += iW (90);
@@ -936,10 +1031,10 @@ void HYPERLUSTAudioProcessorEditor::layoutPage2()
         transposeSlider.setBounds (tX, tY, tSz, tSz);  transposeSlider.setVisible (true);  transposeLabel.setVisible (true);
     }
 
-    // PHASE card (rX, y=240, h=120) — PHASE toggle | INVERT toggle | PHASE° dial
+    // PHASE card (rX, y=240, h=140) — PHASE toggle | INVERT toggle | PHASE° dial
     {
         const int cardTop = iY (240);
-        const int kSz     = static_cast<int> (52.0f * ks);
+        const int kSz     = static_cast<int> (78.0f * ks);
         const int labelH  = iH (16);
         const int labelY  = cardTop + tH + kP;
         const int kY      = labelY + labelH + iY (2);
@@ -953,9 +1048,9 @@ void HYPERLUSTAudioProcessorEditor::layoutPage2()
         phaseDelaySlider.setBounds (knobX, kY, kSz, kSz);  phaseDelaySlider.setVisible (true);  phaseDelayLabel.setVisible (true);
     }
 
-    // SPECTRAL GATE card (rX, y=368, h=140)
+    // SPECTRAL GATE card (rX, y=388, h=140)
     {
-        const int cardTop = iY (368);
+        const int cardTop = iY (388);
         const int r1Y = cardTop + tH + kP;
         const int r2Y = r1Y + iH (22) + iY (24);
         int x = rX + kP;
@@ -974,9 +1069,9 @@ void HYPERLUSTAudioProcessorEditor::layoutPage2()
         sgGrainSlider .setBounds (x + iW (182), r2Y, iW (80), iH (22));  // vis: updateConditionalControls
     }
 
-    // VISUALS card (rX, y=516, h=104)
+    // VISUALS card (rX, y=536, h=110)
     {
-        const int cardTop = iY (516);
+        const int cardTop = iY (536);
         const int rowH   = iH (26);
         const int labelH = iH (16);
         const int colW   = iW (180);   // each of the two columns inside the card
@@ -1008,7 +1103,7 @@ void HYPERLUSTAudioProcessorEditor::layoutPage2()
     // ── Footer vis controls — same strip as page 1 but on page 2 ────────────
     {
         const int mg = 20;
-        const int bH = 24, bY = static_cast<int> (622.0f * yS);
+        const int bH = 24, bY = static_cast<int> (692.0f * yS);
         int x = mg;
         anEnabledButton   .setBounds (x, bY, 74, bH);  x += 78;
         visModeCombo      .setBounds (x, bY, 88, bH);  x += 92;

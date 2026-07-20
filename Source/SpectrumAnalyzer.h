@@ -19,8 +19,17 @@ public:
 
 private:
     void timerCallback() override;
-    void drawSpectrum (juce::Graphics& g, juce::Rectangle<float> area, float intensity);
-    void drawGrid     (juce::Graphics& g, juce::Rectangle<float> area);
+
+    // SPECTRUM style dispatch (Ht::currentSpectrumStyle(): 0=Full,1=Minimal,2=Peak Hold,3=Waterfall)
+    void drawSpectrum        (juce::Graphics& g, juce::Rectangle<float> area, float intensity);
+    void drawSpectrumMinimal (juce::Graphics& g, juce::Rectangle<float> area, float intensity);
+    void drawSpectrumPeakHold(juce::Graphics& g, juce::Rectangle<float> area, float intensity);
+    void drawWaterfall       (juce::Graphics& g, juce::Rectangle<float> area, float intensity);
+    void drawGrid            (juce::Graphics& g, juce::Rectangle<float> area);
+
+    // Waterfall mode's scrolling history buffer — built lazily on first use
+    // since it's sized to the component's current bounds.
+    juce::Image waterfallImg;
 
     HYPERLUSTAudioProcessor& proc;
 
