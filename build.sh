@@ -10,7 +10,7 @@
 
 set -euo pipefail
 
-PROJ=/Users/laurenzarate/Desktop/HYPERLUST-Plugin/Builds/MacOSX/HYPERLUST.xcodeproj
+PROJ="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/Builds/MacOSX/HYPERLUST.xcodeproj"
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 
 CONFIG="${1:-debug}"
